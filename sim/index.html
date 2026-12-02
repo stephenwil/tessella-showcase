@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<script defer src="../pwa.js"></script>
 </head>
 <title>Tessella · The generative studio in your browser.</title>
 <!-- SPDX-License-Identifier: GPL-3.0-only
@@ -533,6 +538,79 @@ footer small { font-size: 11px; opacity: .8; }
   padding: 14px 16px; overflow-x: auto; color: #38bdf8; margin: 0;
 }
 
+.pwa-nav-install {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(255, 208, 32, 0.2));
+  border-color: #00f0ff; color: #fff; font-weight: 700;
+}
+.pwa-offline-nav {
+  border-color: #ffd020; color: #ffd020; background: rgba(255, 208, 32, 0.1);
+  pointer-events: none;
+}
+
+.library-section {
+  width: 100%; max-width: 1120px; margin: 22px auto 0; padding: 18px 20px;
+  background: rgba(14, 15, 22, 0.88); border: 1px solid var(--rule, #262632);
+  border-radius: 10px; box-sizing: border-box;
+}
+.lib-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.lib-header h3 {
+  margin: 0 0 4px; font-size: 15px; letter-spacing: 0.08em; color: var(--fg);
+}
+.lib-intro { margin: 0; font-size: 12px; color: var(--dim); }
+.lib-controls {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.lib-name-input {
+  flex: 1 1 220px; min-width: 160px; padding: 7px 10px; border-radius: 6px;
+  border: 1px solid var(--rule, #333); background: #090a0f; color: #fff;
+  font-family: inherit; font-size: 13px;
+}
+.lib-name-input:focus { outline: none; border-color: var(--fg); }
+.lib-btn {
+  padding: 7px 12px; border-radius: 6px; border: 1px solid var(--rule, #333);
+  background: #171923; color: #e8eaf0; font-family: inherit; font-size: 12px;
+  font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+}
+.lib-btn:hover:not(:disabled) { border-color: var(--fg); color: var(--fg); }
+.lib-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.lib-btn-primary {
+  background: var(--fg); color: #000; border-color: var(--fg); font-weight: 700;
+}
+.lib-btn-primary:hover:not(:disabled) { filter: brightness(1.12); color: #000; }
+.lib-btn-danger:hover:not(:disabled) { border-color: #ff5c6c; color: #ff5c6c; }
+.lib-tabs {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.lib-status { font-size: 12px; color: var(--dim); margin: 0 0 10px; }
+.lib-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px;
+}
+.lib-empty {
+  grid-column: 1 / -1; padding: 18px; text-align: center; font-size: 12.5px;
+  color: var(--dim); border: 1px dashed var(--rule, #333); border-radius: 8px;
+}
+.lib-card {
+  background: #0d0e15; border: 1px solid var(--rule, #282a38); border-radius: 8px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.lib-card-top {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+}
+.lib-card-title {
+  font-size: 14px; font-weight: 700; color: #fff; word-break: break-word;
+}
+.lib-card-badge {
+  font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;
+  letter-spacing: 0.06em; border: 1px solid #3d4560; color: #94a3b8; white-space: nowrap;
+}
+.lib-card-meta { font-size: 11px; color: var(--dim); }
+.lib-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.lib-card-actions .lib-btn { padding: 4px 8px; font-size: 11px; }
+
 </style>
 <main data-build="v3.5.3">
 <div class="topbar"><label class="lang"><span id="lang-code" aria-hidden="true">EN</span><select id="lang" aria-label="Language">
@@ -566,9 +644,12 @@ footer small { font-size: 11px; opacity: .8; }
     <a href="#device" class="nav-btn">🎛 Virtual Panel</a>
     <a href="#visualizer-section" class="nav-btn">📊 Visualizer</a>
     <a href="#recorder-section" class="nav-btn">📼 Record WAV</a>
+    <a href="#library-section" class="nav-btn">💾 My Songs</a>
     <a href="#presets-section" class="nav-btn">📁 Presets &amp; Demos (11)</a>
     <a href="../showcase/" class="nav-btn">🎵 Showcase</a>
     <a href="../editor/" class="nav-btn editor-link" target="_blank" rel="noopener">⚡ Web Editor ↗</a>
+    <button type="button" class="nav-btn pwa-nav-install" data-pwa-install hidden>⬇ Install App</button>
+    <span class="nav-btn pwa-offline-nav" data-pwa-offline-badge hidden>Offline</span>
   </div>
 </header>
 
@@ -947,6 +1028,37 @@ footer small { font-size: 11px; opacity: .8; }
       </div>
     </div>
   </div>
+</section>
+
+<section class="library-section" id="library-section" aria-label="My Song Library">
+  <div class="lib-header">
+    <div>
+      <h3>MY SONG LIBRARY</h3>
+      <p class="lib-intro">Unlimited named songs kept in your browser (IndexedDB), beyond slots A–D. Works offline; automatic recovery snapshots protect unsaved edits.</p>
+    </div>
+    <div class="slot-target-selector">
+      <label>Load Into: <select id="lib-target-slot">
+        <option value="0">Slot A</option>
+        <option value="1">Slot B</option>
+        <option value="2">Slot C</option>
+        <option value="3">Slot D</option>
+      </select></label>
+    </div>
+  </div>
+  <div class="lib-controls">
+    <input type="text" id="lib-save-name" class="lib-name-input" placeholder="Song name (leave blank to use project name)…" maxlength="64" aria-label="Song name">
+    <button type="button" id="lib-save-btn" class="lib-btn lib-btn-primary" disabled title="Save the song playing right now (unsaved edits included)">💾 Save Current Song</button>
+    <button type="button" id="lib-import-btn" class="lib-btn" title="Import one or more .tsp files into your local library">📂 Import .tsp</button>
+    <input type="file" id="lib-import-file" accept=".tsp" multiple hidden>
+  </div>
+  <div class="lib-tabs">
+    <div class="preset-filter-tabs" id="lib-filter-tabs">
+      <button type="button" class="pfilter-btn active" id="lib-tab-saved" data-lib-tab="saved">Saved Songs (0)</button>
+      <button type="button" class="pfilter-btn" id="lib-tab-snaps" data-lib-tab="snaps">Auto Snapshots (0)</button>
+    </div>
+    <span class="lib-status" id="lib-status">Switch on the synthesizer to save what you're playing, or import .tsp files anytime.</span>
+  </div>
+  <div class="lib-grid" id="lib-grid"></div>
 </section>
 
 <section class="presets-section" id="presets-section">
@@ -1559,6 +1671,10 @@ window.SIM_TEXT = {
 <script type="module">
 import { midiKnob, KNOB_MODES } from "./worklet.js";
 import { songLink, songParam, decodeSong, tspName as shareName } from "./share.js";
+import {
+  listSongs, getSong, saveSong, renameSong, duplicateSong, deleteSong,
+  saveSnapshot, exportTspFilename
+} from "./library.js";
 const NS = "http://www.w3.org/2000/svg";
 // panel.c's labels (bit = label) and encoder roles
 const B = { FX: 0, SCL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9, PLAY: 10, REC: 11, "OCT-": 12, "OCT+": 13 };
@@ -2495,8 +2611,9 @@ async function switchOn() {
     midiOn();
     fm1On();
     document.getElementById("demo").disabled = false;
-    for (const id of ["fslot", "fsave", "fload", "fshare"]) document.getElementById(id).disabled = false;
+    for (const id of ["fslot", "fsave", "fload", "fshare", "lib-save-btn"]) document.getElementById(id).disabled = false;
     await loadDeepLinkedTune();
+    onSynthOnlineForLibrary();
     bridgeAnnounce();
   } catch (err) {
     node = null;
@@ -3321,10 +3438,12 @@ async function auditionPreset(preset) {
   if (!node) {
     showToast("Switching synthesizer on...");
     await switchOn();
+  } else {
+    await captureAutoSnapshot();
   }
   const ok = await loadPresetIntoSlot(preset, 0); // Put into Slot A
   if (ok) {
-    send({ type: "demo" });
+    send({ type: "playSlotA" });
     showToast(`▶ Now Playing: ${preset.name}`);
   }
 }
@@ -3559,6 +3678,279 @@ function showToast(msg, isError = false) {
   if (window.location.hash === "#tutorial-drawer") {
     toggleTutorial(true);
   }
+}
+
+// ------------------------------------------------------------------ SONG LIBRARY (IndexedDB)
+let libActiveTab = "saved";
+let libSnapshotTimer = null;
+
+function formatLibTime(ts) {
+  if (!ts) return "";
+  try {
+    return new Date(ts).toLocaleString(undefined, {
+      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
+function escapeLibHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+async function captureAutoSnapshot() {
+  if (!node) return null;
+  try {
+    const m = await ask({ type: "songGet" });
+    if (!m || !m.bytes || !m.bytes.length) return null;
+    const snap = await saveSnapshot(m.bytes);
+    await renderSongLibrary();
+    return snap;
+  } catch {
+    return null;
+  }
+}
+
+function onSynthOnlineForLibrary() {
+  const statusEl = document.getElementById("lib-status");
+  if (statusEl) {
+    statusEl.textContent = "Synthesizer online — save your live song anytime, or let automatic snapshots protect your edits.";
+  }
+  renderSongLibrary();
+  if (!libSnapshotTimer) {
+    libSnapshotTimer = setInterval(() => {
+      if (node && !document.hidden) captureAutoSnapshot();
+    }, 120000);
+  }
+}
+
+async function renderSongLibrary() {
+  const grid = document.getElementById("lib-grid");
+  const tabSaved = document.getElementById("lib-tab-saved");
+  const tabSnaps = document.getElementById("lib-tab-snaps");
+  const statusEl = document.getElementById("lib-status");
+  if (!grid) return;
+
+  let all = [];
+  try {
+    all = await listSongs();
+  } catch (err) {
+    grid.innerHTML = `<div class="lib-empty">Browser storage unavailable: ${escapeLibHtml(err.message)}</div>`;
+    return;
+  }
+
+  const saved = all.filter((s) => !s.auto);
+  const snaps = all.filter((s) => s.auto);
+  if (tabSaved) tabSaved.textContent = `Saved Songs (${saved.length})`;
+  if (tabSnaps) tabSnaps.textContent = `Auto Snapshots (${snaps.length})`;
+
+  const items = libActiveTab === "snaps" ? snaps : saved;
+  if (!items.length) {
+    grid.innerHTML = libActiveTab === "snaps"
+      ? `<div class="lib-empty">No automatic snapshots yet. Snapshots are captured automatically when you switch tunes or every 2 minutes while playing.</div>`
+      : `<div class="lib-empty">Your local Song Library is empty. Switch on the synth and press <b>Save Current Song</b>, or <b>Import .tsp</b> files.</div>`;
+    return;
+  }
+
+  const slotSel = document.getElementById("lib-target-slot");
+  const slotLetter = "ABCD"[(slotSel ? slotSel.value | 0 : 0)];
+  grid.innerHTML = items.map((s) => {
+    const kb = ((s.bytes ? s.bytes.length : 0) / 1024).toFixed(1);
+    const when = formatLibTime(s.updatedAt);
+    const badge = s.auto ? '<span class="lib-card-badge">Snapshot</span>' : "";
+    const updateBtn = !s.auto && node
+      ? `<button type="button" class="lib-btn" data-lib-act="overwrite" data-id="${escapeLibHtml(s.id)}" title="Overwrite with the live playing song">⟳ Update</button>`
+      : "";
+    const promoteBtn = s.auto
+      ? `<button type="button" class="lib-btn" data-lib-act="promote" data-id="${escapeLibHtml(s.id)}" title="Keep as a permanent named song">★ Keep</button>`
+      : "";
+    return `
+      <div class="lib-card">
+        <div class="lib-card-top">
+          <span class="lib-card-title">${escapeLibHtml(s.name)}</span>
+          ${badge}
+        </div>
+        <div class="lib-card-meta">${escapeLibHtml(when)} · ${kb} KB · .tsp</div>
+        <div class="lib-card-actions">
+          <button type="button" class="lib-btn lib-btn-primary" data-lib-act="play" data-id="${escapeLibHtml(s.id)}">▶ Play</button>
+          <button type="button" class="lib-btn" data-lib-act="slot" data-id="${escapeLibHtml(s.id)}" title="Load into Slot ${slotLetter}">→ Slot ${slotLetter}</button>
+          ${updateBtn}${promoteBtn}
+          <button type="button" class="lib-btn" data-lib-act="rename" data-id="${escapeLibHtml(s.id)}">Rename</button>
+          <button type="button" class="lib-btn" data-lib-act="duplicate" data-id="${escapeLibHtml(s.id)}">Duplicate</button>
+          <button type="button" class="lib-btn" data-lib-act="share" data-id="${escapeLibHtml(s.id)}" title="Copy playable #song= link">🔗 Share</button>
+          <button type="button" class="lib-btn" data-lib-act="download" data-id="${escapeLibHtml(s.id)}" title="Download .tsp file">💾 .tsp</button>
+          <button type="button" class="lib-btn lib-btn-danger" data-lib-act="delete" data-id="${escapeLibHtml(s.id)}" title="Delete from library">🗑</button>
+        </div>
+      </div>`;
+  }).join("");
+  if (statusEl && node) {
+    statusEl.textContent = `${saved.length} saved song${saved.length === 1 ? "" : "s"} · ${snaps.length} auto snapshot${snaps.length === 1 ? "" : "s"} (stored locally, works offline).`;
+  }
+}
+
+{
+  const saveBtn = document.getElementById("lib-save-btn");
+  const nameInput = document.getElementById("lib-save-name");
+  const importBtn = document.getElementById("lib-import-btn");
+  const importFile = document.getElementById("lib-import-file");
+  const tabsWrap = document.getElementById("lib-filter-tabs");
+  const slotSel = document.getElementById("lib-target-slot");
+  const grid = document.getElementById("lib-grid");
+
+  if (saveBtn) {
+    saveBtn.addEventListener("click", async () => {
+      if (!node) { showToast("Switch on the synthesizer first", true); return; }
+      const m = await ask({ type: "songGet" });
+      if (!m || !m.bytes || !m.bytes.length) {
+        showToast("Could not capture the playing song", true);
+        return;
+      }
+      const typed = nameInput ? nameInput.value.trim() : "";
+      const rec = await saveSong({ name: typed || shareName(m.bytes) || "UNTITLED SONG", bytes: m.bytes, auto: false });
+      if (nameInput) nameInput.value = "";
+      libActiveTab = "saved";
+      document.querySelectorAll("#lib-filter-tabs .pfilter-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.libTab === "saved");
+      });
+      await renderSongLibrary();
+      showToast(`💾 Saved "${rec.name}" to My Songs`);
+    });
+  }
+
+  if (importBtn && importFile) {
+    importBtn.addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", async () => {
+      const files = Array.from(importFile.files || []);
+      importFile.value = "";
+      if (!files.length) return;
+      let added = 0;
+      for (const f of files) {
+        try {
+          const bytes = new Uint8Array(await f.arrayBuffer());
+          const fallback = f.name.replace(/\.tsp$/i, "").replace(/[-_]+/g, " ").toUpperCase();
+          await saveSong({ name: shareName(bytes) || fallback, bytes, auto: false });
+          added++;
+        } catch (err) {
+          showToast(`Skipped ${f.name}: ${err.message}`, true);
+        }
+      }
+      if (added) {
+        libActiveTab = "saved";
+        document.querySelectorAll("#lib-filter-tabs .pfilter-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.libTab === "saved");
+        });
+        await renderSongLibrary();
+        showToast(`📂 Imported ${added} song${added === 1 ? "" : "s"} into My Songs`);
+      }
+    });
+  }
+
+  if (tabsWrap) {
+    tabsWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-lib-tab]");
+      if (!btn) return;
+      libActiveTab = btn.dataset.libTab;
+      tabsWrap.querySelectorAll(".pfilter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderSongLibrary();
+    });
+  }
+
+  if (slotSel) {
+    slotSel.addEventListener("change", () => renderSongLibrary());
+  }
+
+  if (grid) {
+    grid.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-lib-act]");
+      if (!btn) return;
+      const act = btn.dataset.libAct;
+      const id = btn.dataset.id;
+      const song = await getSong(id);
+      if (!song) { await renderSongLibrary(); return; }
+
+      if (act === "play") {
+        if (!node) {
+          showToast("Switching synthesizer on...");
+          await switchOn();
+        } else {
+          await captureAutoSnapshot();
+        }
+        const reply = await ask({ type: "slotPut", slot: 0, bytes: song.bytes });
+        if (reply && reply.ok) {
+          send({ type: "playSlotA" });
+          showToast(`▶ Playing from library: ${song.name}`);
+          if (fnote) fnote.textContent = `Loaded "${song.name}" from My Song Library into Slot A.`;
+        } else {
+          showToast(`Could not load "${song.name}"`, true);
+        }
+      } else if (act === "slot") {
+        if (!node) { showToast("Switch on the synthesizer first", true); return; }
+        const slotIdx = slotSel ? slotSel.value | 0 : 0;
+        const reply = await ask({ type: "slotPut", slot: slotIdx, bytes: song.bytes });
+        const slotLetter = "ABCD"[slotIdx];
+        if (reply && reply.ok) {
+          showToast(`Loaded "${song.name}" into Slot ${slotLetter}`);
+          if (fnote) fnote.textContent = `Loaded "${song.name}" from My Song Library into Slot ${slotLetter}.`;
+        } else {
+          showToast(`Slot ${slotLetter} rejected "${song.name}"`, true);
+        }
+      } else if (act === "overwrite") {
+        if (!node) { showToast("Switch on the synthesizer first", true); return; }
+        if (!confirm(`Overwrite "${song.name}" with the song playing right now?`)) return;
+        const m = await ask({ type: "songGet" });
+        if (!m || !m.bytes || !m.bytes.length) { showToast("Could not capture the playing song", true); return; }
+        await saveSong({ id: song.id, name: song.name, bytes: m.bytes, auto: false });
+        await renderSongLibrary();
+        showToast(`⟳ Updated "${song.name}"`);
+      } else if (act === "promote") {
+        const nextName = prompt("Save snapshot as:", song.name);
+        if (nextName === null) return;
+        await saveSong({ name: nextName.trim() || song.name, bytes: song.bytes, auto: false });
+        libActiveTab = "saved";
+        document.querySelectorAll("#lib-filter-tabs .pfilter-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.libTab === "saved");
+        });
+        await renderSongLibrary();
+        showToast(`★ Saved snapshot to My Songs`);
+      } else if (act === "rename") {
+        const nextName = prompt("Rename song:", song.name);
+        if (nextName === null || !nextName.trim()) return;
+        await renameSong(song.id, nextName.trim());
+        await renderSongLibrary();
+        showToast(`Renamed to "${nextName.trim()}"`);
+      } else if (act === "duplicate") {
+        const copy = await duplicateSong(song.id);
+        libActiveTab = "saved";
+        document.querySelectorAll("#lib-filter-tabs .pfilter-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.libTab === "saved");
+        });
+        await renderSongLibrary();
+        showToast(`Duplicated as "${copy.name}"`);
+      } else if (act === "share") {
+        const link = await songLink(song.bytes, new URL("./", location.href).href);
+        let copied = false;
+        try { await navigator.clipboard.writeText(link); copied = true; } catch {}
+        if (!copied) prompt("Copy this share link:", link);
+        showToast(copied ? `🔗 Share link copied: ${song.name}` : `🔗 Share link ready: ${song.name}`);
+      } else if (act === "download") {
+        const url = URL.createObjectURL(new Blob([song.bytes], { type: "application/octet-stream" }));
+        const a = Object.assign(document.createElement("a"), { href: url, download: exportTspFilename(song.name) });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`💾 Downloaded ${exportTspFilename(song.name)}`);
+      } else if (act === "delete") {
+        if (!confirm(`Delete "${song.name}" from your browser library?`)) return;
+        await deleteSong(song.id);
+        await renderSongLibrary();
+        showToast(`🗑 Deleted "${song.name}"`);
+      }
+    });
+  }
+
+  renderSongLibrary();
 }
 
 </script>

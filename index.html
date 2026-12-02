@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tessella · The generative studio in your browser.</title>
 <meta name="description" content="Tessella: The generative studio in your browser. An interactive 4-track generative virtual synthesizer and sound design lab running in WebAssembly and Web Audio.">
+<meta name="theme-color" content="#09090b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script defer src="pwa.js"></script>
 <style>
 :root {
   --bg: #09090b; --fg: #00f0ff; --accent: #ffd020; --dim: #8e8e9a;
@@ -35,6 +40,21 @@ body {
   display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
   background: var(--fg); color: #000; padding: 4px 10px; border-radius: 4px;
   text-transform: uppercase; margin-bottom: 12px;
+}
+.pwa-bar {
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px;
+}
+.pwa-install-btn {
+  background: linear-gradient(135deg, #00f0ff, #ffd020); color: #000; border: 0;
+  border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 12px;
+  letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.28);
+}
+.pwa-install-btn:hover { filter: brightness(1.08); }
+.pwa-offline-pill {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 999px; border: 1px solid #ffd020; color: #ffd020;
+  background: rgba(255, 208, 32, 0.1);
 }
 h1 {
   font-size: 42px; margin: 0 0 8px; letter-spacing: 0.06em; font-weight: 800;
@@ -106,7 +126,11 @@ footer { margin-top: 40px; font-size: 12px; color: #555; }
     <h1>TESSELLA <span>STUDIO</span></h1>
     <div class="tagline-banner">&ldquo;The generative studio in your browser.&rdquo;</div>
     <p class="etymology">/ tɛˈsɛlə / · from Latin <i>tessella</i>: an individual mosaic tile interlocking into living geometric harmony</p>
-    <p class="subtitle">A self-contained 4-track generative virtual synthesizer and sound design lab running natively in your browser via WebAssembly &amp; AudioWorklet. No hardware required.</p>
+    <p class="subtitle">A self-contained 4-track generative virtual synthesizer and sound design lab running natively in your browser via WebAssembly &amp; AudioWorklet. Works offline.</p>
+    <div class="pwa-bar">
+      <button type="button" class="pwa-install-btn" data-pwa-install hidden>⬇ Install Tessella App</button>
+      <span class="pwa-offline-pill" data-pwa-offline-badge hidden>Offline · Running from local cache</span>
+    </div>
   </div>
   
   <div class="cards">
