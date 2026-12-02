@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessella Showcase · Live Generative Tune Carts</title>
+<meta name="description" content="Play, download, and remix Tessella .tsp generative tune carts live in your browser via WebAssembly & AudioWorklet.">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #08090d;
+  --surface: #11131a;
+  --surface2: #171a24;
+  --border: #252938;
+  --fg: #e2e8f0;
+  --muted: #94a3b8;
+  --cyan: #00f0ff;
+  --gold: #ffd020;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans);
+  min-height: 100vh; padding-bottom: 120px;
+}
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(8, 9, 13, 0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand svg { width: 34px; height: 34px; display: block; border-radius: 8px; }
+.brand-text h1 { margin: 0; font-size: 16px; letter-spacing: 0.08em; font-weight: 800; color: #fff; }
+.brand-text h1 span { color: var(--cyan); }
+.brand-text small { display: block; font-size: 11px; color: var(--gold); letter-spacing: 0.04em; }
+
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav-btn {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--fg); cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+}
+.nav-btn:hover { border-color: var(--cyan); color: #fff; text-decoration: none; }
+.nav-btn.primary { background: rgba(0, 240, 255, 0.12); border-color: var(--cyan); color: var(--cyan); }
+.nav-btn.primary:hover { background: var(--cyan); color: #000; }
+
+.container { max-width: 1160px; margin: 0 auto; padding: 28px 20px; }
+
+.hero {
+  background: linear-gradient(135deg, #121521 0%, #0d1018 100%);
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: 26px 28px; margin-bottom: 24px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+}
+.hero-copy { max-width: 650px; }
+.hero-badge {
+  display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 4px; background: var(--gold); color: #000; margin-bottom: 10px;
+}
+.hero h2 { margin: 0 0 8px; font-size: 26px; color: #fff; letter-spacing: 0.02em; }
+.hero p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.controls-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 22px;
+}
+.filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-btn {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); cursor: pointer; transition: all 0.15s;
+}
+.filter-btn:hover { color: #fff; border-color: #475569; }
+.filter-btn.active { background: var(--cyan); color: #000; border-color: var(--cyan); font-weight: 700; }
+
+.search-wrap { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 340px; min-width: 220px; }
+.search-input {
+  width: 100%; padding: 8px 12px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface); color: #fff;
+  font-family: var(--mono); font-size: 12px; outline: none;
+}
+.search-input:focus { border-color: var(--cyan); }
+
+.drop-hint {
+  border: 1px dashed #334155; border-radius: 8px; padding: 10px 14px;
+  font-family: var(--mono); font-size: 12px; color: var(--muted);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 22px; background: rgba(17, 19, 26, 0.7);
+}
+.drop-hint.dragover { border-color: var(--cyan); background: rgba(0, 240, 255, 0.08); color: #fff; }
+
+.grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+.cart-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.cart-card:hover {
+  transform: translateY(-3px); border-color: var(--card-accent, var(--cyan));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.cart-card.playing {
+  border-color: var(--card-accent, var(--cyan));
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.22);
+}
+
+.cart-art {
+  position: relative; height: 112px; background: #0a0c12;
+  border-bottom: 1px solid var(--border); overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
+}
+.cart-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.48; }
+.cart-art .banner { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; }   /* drawn from the music */
+.cart-art-fg { position: relative; z-index: 2; width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.cart-art-fg .cart-title-block { flex: 1; min-width: 0; }
+.cart-title-block h3 { margin: 0 0 4px; font-family: var(--mono); font-size: 17px; color: #fff; letter-spacing: 0.05em; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
+.cart-title-block .cart-genre { font-size: 12px; color: #cbd5e1; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+.cart-pill {
+  font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 4px; white-space: nowrap;
+  background: rgba(8, 9, 13, 0.85); border: 1px solid var(--card-accent, var(--cyan));
+  color: var(--card-accent, var(--cyan));
+}
+
+.cart-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.cart-meta {
+  display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+}
+.meta-chip {
+  background: var(--surface2); border: 1px solid #262b3b; padding: 2px 7px; border-radius: 4px;
+}
+.cart-desc { margin: 0; font-size: 13px; line-height: 1.55; color: #cbd5e1; }
+.cart-engines {
+  display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 4px;
+}
+.eng-tag {
+  font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 3px;
+  background: rgba(0, 240, 255, 0.09); color: #7dd3fc; border: 1px solid rgba(0, 240, 255, 0.22);
+}
+.gen-tag {
+  font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 3px;
+  background: rgba(255, 208, 32, 0.09); color: #fde047; border: 1px solid rgba(255, 208, 32, 0.22);
+}
+
+.cart-actions {
+  display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border);
+  background: rgba(10, 12, 18, 0.6);
+}
+.btn-play {
+  flex: 1; font-family: var(--mono); font-size: 12px; font-weight: 700;
+  padding: 8px 10px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--card-accent, var(--cyan));
+  background: rgba(0, 240, 255, 0.12); color: #fff; transition: all 0.15s;
+}
+.btn-play:hover, .cart-card.playing .btn-play {
+  background: var(--card-accent, var(--cyan)); color: #000;
+}
+.btn-sm {
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  padding: 8px 10px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface2); color: var(--fg);
+  text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.btn-sm:hover { border-color: var(--cyan); color: #fff; text-decoration: none; }
+
+/* Sticky Live WASM Player Deck */
+.player-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: rgba(11, 13, 20, 0.96); backdrop-filter: blur(14px);
+  border-top: 1px solid #2b3145;
+  padding: 12px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.65);
+}
+.dock-info { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+.dock-play-btn {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--cyan);
+  background: var(--cyan); color: #000; font-size: 16px; font-weight: 800;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.dock-play-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.dock-title { font-family: var(--mono); font-size: 14px; font-weight: 700; color: #fff; }
+.dock-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+.dock-scope-wrap { flex: 1; min-width: 180px; max-width: 420px; height: 44px; background: #06070a; border: 1px solid #23283a; border-radius: 6px; overflow: hidden; }
+#dock-scope { width: 100%; height: 100%; display: block; }
+
+.dock-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vol-wrap { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.vol-wrap input { width: 84px; accent-color: var(--cyan); }
+
+.toast {
+  position: fixed; right: 20px; bottom: 86px; z-index: 60;
+  background: #141824; color: #fff; border: 1px solid var(--cyan);
+  border-radius: 8px; padding: 10px 14px; font-family: var(--mono); font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+.site-foot { text-align: center; font-size: 12px; color: var(--muted); margin: 28px auto 120px; padding: 0 20px; line-height: 1.7; }
+.site-foot a { color: var(--cyan); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true">
+      <defs>
+        <linearGradient id="sc-t1-cross" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00f0ff"/><stop offset="35%" stop-color="#ffd020"/><stop offset="70%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff6600"/></linearGradient>
+        <linearGradient id="sc-t1-stem" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffd020"/><stop offset="40%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#005588"/></linearGradient>
+      </defs>
+      <rect width="128" height="128" rx="28" fill="#09090e" stroke="#252536" stroke-width="2"/>
+      <rect x="18" y="32" width="16" height="16" rx="3.5" transform="rotate(45 26 40)" fill="#00f0ff" fill-opacity="0.35" stroke="#00f0ff" stroke-width="1.2"/>
+      <rect x="36" y="27" width="19" height="19" rx="4" transform="rotate(45 45.5 36.5)" fill="#00f0ff" fill-opacity="0.75" stroke="#00f0ff" stroke-width="1.4"/>
+      <rect x="73" y="27" width="19" height="19" rx="4" transform="rotate(45 82.5 36.5)" fill="#ffb700" fill-opacity="0.8" stroke="#ffb700" stroke-width="1.4"/>
+      <rect x="94" y="32" width="16" height="16" rx="3.5" transform="rotate(45 102 40)" fill="#ff8800" fill-opacity="0.4" stroke="#ff8800" stroke-width="1.2"/>
+      <rect x="54" y="52" width="20" height="20" rx="4" transform="rotate(45 64 62)" fill="url(#sc-t1-stem)" fill-opacity="0.85" stroke="#ffd020" stroke-width="1.4"/>
+      <rect x="55" y="72" width="18" height="18" rx="3.5" transform="rotate(45 64 81)" fill="#00f0ff" fill-opacity="0.65" stroke="#00f0ff" stroke-width="1.3"/>
+      <rect x="56" y="90" width="16" height="16" rx="3" transform="rotate(45 64 98)" fill="#0077b6" fill-opacity="0.45" stroke="#00f0ff" stroke-width="1.1"/>
+      <rect x="52" y="22" width="24" height="24" rx="5" transform="rotate(45 64 34)" fill="url(#sc-t1-cross)" stroke="#ffffff" stroke-width="1.8"/>
+      <circle cx="64" cy="34" r="2.2" fill="#ffffff"/>
+    </svg>
+    <div class="brand-text">
+      <h1>TESSELLA <span>SHOWCASE</span></h1>
+      <small>Live Generative Tune Carts (.tsp) · WebAssembly Jukebox</small>
+    </div>
+  </div>
+  <nav class="nav-links">
+    <a href="../" class="nav-btn">🏠 Studio Hub</a>
+    <a href="../sim/" class="nav-btn primary">🎛 Virtual Synthesizer</a>
+    <a href="../manual/" class="nav-btn">📖 Manual</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="hero-badge">SEED-DETERMINISTIC .TSP TUNE CARTS</span>
+      <h2>Listen, Download &amp; Remix Live Generative Music</h2>
+      <p>Every Tessella <b>.tsp</b> tune cart is a ~24 KB self-contained composition carrying 4 synthesis tracks, generative algorithms, modulation cords, and deterministic seeds. Press <b>Play Live</b> to synthesize it in real time via WebAssembly — or click <b>Remix</b> to open it straight in Tessella Studio.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" id="upload-cart-btn" class="nav-btn primary">📂 Play Local .tsp Cart</button>
+      <button type="button" id="open-link-btn" class="nav-btn">🔗 Open a Share Link</button>
+      <input type="file" id="upload-cart-input" accept=".tsp" hidden>
+    </div>
+  </section>
+
+  <div class="drop-hint" id="drop-zone">
+    <span>💡 Tip: Drag &amp; drop any <b>.tsp</b> tune cart anywhere here to audition it live in WebAssembly.</span>
+    <span id="cart-count-label">Loading catalog…</span>
+  </div>
+
+  <div class="controls-bar">
+    <div class="filter-tabs" id="filter-tabs">
+      <button type="button" class="filter-btn active" data-filter="all">All Carts</button>
+      <button type="button" class="filter-btn" data-filter="custom">⭐ Custom Studio</button>
+      <button type="button" class="filter-btn" data-filter="classic">Classic Demos</button>
+    </div>
+    <div class="search-wrap">
+      <input type="search" id="search-input" class="search-input" placeholder="Search genre, engine, tag (e.g. koto, 909, dub)…" aria-label="Search tune carts">
+    </div>
+  </div>
+
+  <section class="grid" id="cart-grid" aria-live="polite"></section>
+</main>
+
+<footer class="site-foot">Tessella Studio · built on Tessera, Melodee and Felucca (GPL-3.0) · <a href="https://github.com/stephenwil/tessella-showcase/tree/main/source" target="_blank" rel="noopener">Source code (GPL-3.0)</a><br>
+  Covers and banners are drawn from each tune's own music.</footer>
+
+<div class="player-dock" id="player-dock">
+  <div class="dock-info">
+    <button type="button" id="dock-play-btn" class="dock-play-btn" title="Play / Stop" disabled>▶</button>
+    <div>
+      <div class="dock-title" id="dock-title">Select a Tune Cart</div>
+      <div class="dock-sub" id="dock-sub">WebAssembly DSP standby · 44.1 kHz stereo</div>
+    </div>
+  </div>
+  <div class="dock-scope-wrap">
+    <canvas id="dock-scope" width="420" height="44"></canvas>
+  </div>
+  <div class="dock-controls">
+    <label class="vol-wrap">VOL <input type="range" id="dock-vol" min="0" max="1023" value="820"></label>
+    <button type="button" id="dock-share-btn" class="nav-btn" title="Copy a link that plays this tune" disabled>🔗 Share</button>
+    <a id="dock-remix-link" href="../sim/" class="nav-btn primary">🎛 Remix in Studio</a>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script type="module">
+import { songLink, songParam, decodeSong, tspName } from "../sim/share.js";
+const STUDIO_URL = new URL("../sim/", location.href).href;
+const cartGrid = document.getElementById("cart-grid");
+const countLabel = document.getElementById("cart-count-label");
+const searchInput = document.getElementById("search-input");
+const dockPlayBtn = document.getElementById("dock-play-btn");
+const dockTitle = document.getElementById("dock-title");
+const dockSub = document.getElementById("dock-sub");
+const dockVol = document.getElementById("dock-vol");
+const dockRemixLink = document.getElementById("dock-remix-link");
+const scopeCanvas = document.getElementById("dock-scope");
+const scopeCtx = scopeCanvas.getContext("2d");
+const toastEl = document.getElementById("toast");
+
+let tunes = [];
+let activeFilter = "all";
+let currentTune = null;
+let currentBytes = null;        // the playing tune's .tsp record (for a share link to an uploaded or shared song)
+let pendingShared = null;       // a #song= link this page was opened with: { meta, bytes }, played on the first ▶
+let isPlaying = false;
+
+let ac = null;
+let workletNode = null;
+let analyser = null;
+let scopeBuf = null;
+let slotWait = null;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.hidden = false;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { toastEl.hidden = true; }, 2600);
+}
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function drawProceduralMosaic(canvas, seedStr, accent) {
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  let s = hashStr(seedStr);
+  const rand = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, "#0b0e18");
+  grad.addColorStop(1, accent + "33");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  const size = 24;
+  for (let y = -size; y < h + size; y += size) {
+    for (let x = -size; x < w + size; x += size) {
+      const r = rand();
+      if (r < 0.38) continue;
+      ctx.save();
+      ctx.translate(x + size / 2, y + size / 2);
+      ctx.rotate(Math.PI / 4);
+      const tile = size * (0.35 + r * 0.42);
+      ctx.fillStyle = r > 0.78 ? accent : (r > 0.58 ? "#ffffff" : "#38bdf8");
+      ctx.globalAlpha = 0.08 + (r - 0.35) * 0.32;
+      ctx.fillRect(-tile / 2, -tile / 2, tile, tile);
+      ctx.restore();
+    }
+  }
+}
+
+async function ensureAudioEngine() {
+  if (workletNode) {
+    if (ac.state === "suspended") await ac.resume();
+    return;
+  }
+  dockSub.textContent = "Booting Tessella WebAssembly engine…";
+  ac = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
+  const [wasm] = await Promise.all([
+    fetch("../sim/melodee.wasm").then((r) => { if (!r.ok) throw new Error(`melodee.wasm: ${r.status}`); return r.arrayBuffer(); }),
+    ac.audioWorklet.addModule("../sim/worklet.js"),
+  ]);
+  workletNode = new AudioWorkletNode(ac, "melodee-tess", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+  analyser = ac.createAnalyser();
+  analyser.fftSize = 1024;
+  scopeBuf = new Uint8Array(analyser.fftSize);
+  workletNode.connect(analyser);
+  analyser.connect(ac.destination);
+
+  await new Promise((res, rej) => {
+    workletNode.port.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === "ready") res();
+      else if (m.type === "error") rej(new Error(m.message));
+      else if (m.type === "playing") onPlayingChange(m.on);
+      else if (m.type === "slotPut" && slotWait) {
+        const w = slotWait; slotWait = null; w(m);
+      }
+    };
+    workletNode.port.postMessage({ type: "load", wasm, sectors: {}, master: Number(dockVol.value) }, [wasm]);
+  });
+  await ac.resume();
+  drawScopeLoop();
+}
+
+function sendSlotPut(bytes) {
+  return new Promise((res) => {
+    slotWait = res;
+    workletNode.port.postMessage({ type: "slotPut", slot: 0, bytes });
+  });
+}
+
+async function playTuneBytes(meta, bytes) {
+  try {
+    await ensureAudioEngine();
+    const reply = await sendSlotPut(bytes);
+    if (!reply || !reply.ok) {
+      showToast(`Could not load "${meta.name}" (.tsp rejected)`);
+      return;
+    }
+    workletNode.port.postMessage({ type: "playSlotA" }); // stop whatever played, then slot A from the top
+    currentTune = meta;
+    currentBytes = bytes;
+    pendingShared = null;
+    dockShareBtn.disabled = false;
+    isPlaying = true;
+    dockPlayBtn.disabled = false;
+    dockPlayBtn.textContent = "■";
+    dockTitle.textContent = meta.name;
+    dockSub.textContent = `${meta.genre || "Custom .tsp Cart"} · ${meta.bpm ? meta.bpm + " BPM" : "Live WASM"} · ${meta.scale || "4-Track Generative"}`;
+    dockRemixLink.href = meta.id ? `../sim/?tune=${encodeURIComponent(meta.id)}` : await songLink(bytes, STUDIO_URL);
+    renderGrid();
+    showToast(`▶ Playing ${meta.name} live in WebAssembly`);
+  } catch (err) {
+    showToast(`Audio error: ${err.message}`);
+  }
+}
+
+async function playCatalogTune(tune) {
+  if (currentTune && currentTune.id === tune.id && isPlaying) {
+    toggleDockPlayback();
+    return;
+  }
+  const res = await fetch(`../sim/demos/${tune.file}`);
+  if (!res.ok) {
+    showToast(`Failed to fetch ${tune.file}`);
+    return;
+  }
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  await playTuneBytes(tune, bytes);
+}
+
+// the engine's own play state (a SONG stops at its end): the dock follows it
+function onPlayingChange(on) {
+  if (!currentTune || on === isPlaying) return;
+  isPlaying = on;
+  dockPlayBtn.textContent = on ? "■" : "▶";
+  dockSub.textContent = on
+    ? `${currentTune.genre || "Custom .tsp Cart"} · ${currentTune.bpm ? currentTune.bpm + " BPM" : "Live WASM"} · ${currentTune.scale || "4-Track Generative"}`
+    : `Finished · ${currentTune.name} · ▶ plays it again`;
+  renderGrid();
+}
+
+function toggleDockPlayback() {
+  if (pendingShared && !currentTune) { playTuneBytes(pendingShared.meta, pendingShared.bytes); return; }
+  if (!workletNode || !currentTune) return;
+  workletNode.port.postMessage({ type: "demo" });
+  isPlaying = !isPlaying;
+  dockPlayBtn.textContent = isPlaying ? "■" : "▶";
+  dockSub.textContent = isPlaying
+    ? `${currentTune.genre || "Custom .tsp Cart"} · ${currentTune.bpm ? currentTune.bpm + " BPM" : "Live WASM"}`
+    : `Paused · ${currentTune.name}`;
+  renderGrid();
+}
+
+dockPlayBtn.addEventListener("click", toggleDockPlayback);
+dockVol.addEventListener("input", () => {
+  if (workletNode) workletNode.port.postMessage({ type: "master", value: Number(dockVol.value) });
+});
+
+function drawScopeLoop() {
+  requestAnimationFrame(drawScopeLoop);
+  const w = scopeCanvas.width, h = scopeCanvas.height;
+  scopeCtx.fillStyle = "#06070a";
+  scopeCtx.fillRect(0, 0, w, h);
+  scopeCtx.strokeStyle = "rgba(255,255,255,0.06)";
+  scopeCtx.beginPath();
+  scopeCtx.moveTo(0, h / 2);
+  scopeCtx.lineTo(w, h / 2);
+  scopeCtx.stroke();
+
+  if (!analyser || !scopeBuf) return;
+  analyser.getByteTimeDomainData(scopeBuf);
+  const color = (currentTune && currentTune.accent) || "#00f0ff";
+  scopeCtx.strokeStyle = isPlaying ? color : "#334155";
+  scopeCtx.lineWidth = 2;
+  scopeCtx.beginPath();
+  const step = w / scopeBuf.length;
+  for (let i = 0; i < scopeBuf.length; i++) {
+    const y = (scopeBuf[i] / 255) * h;
+    if (i === 0) scopeCtx.moveTo(0, y);
+    else scopeCtx.lineTo(i * step, y);
+  }
+  scopeCtx.stroke();
+}
+
+function renderGrid() {
+  const q = (searchInput.value || "").trim().toLowerCase();
+  const list = tunes.filter((t) => {
+    if (activeFilter === "custom" && !t.isCustom) return false;
+    if (activeFilter === "classic" && t.isCustom) return false;
+    if (!q) return true;
+    const hay = [t.name, t.genre, t.scale, t.desc, ...(t.engines || []), ...(t.generators || []), ...(t.tags || [])].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+
+  countLabel.textContent = `${list.length} of ${tunes.length} tune carts`;
+  cartGrid.innerHTML = "";
+
+  for (const t of list) {
+    const active = isPlaying && currentTune && currentTune.id === t.id;
+    const card = document.createElement("article");
+    card.className = `cart-card${active ? " playing" : ""}`;
+    card.style.setProperty("--card-accent", t.accent || "#00f0ff");
+
+    const enginesHtml = (t.engines || []).map((e) => `<span class="eng-tag">${e}</span>`).join("");
+    const gensHtml = (t.generators || []).map((g) => `<span class="gen-tag">${g}</span>`).join("");
+
+    card.innerHTML = `
+      <div class="cart-art">
+        ${t.banner ? `<img class="banner" src="${t.banner}" alt="" loading="lazy">` : `<canvas width="360" height="112"></canvas>`}
+        <div class="cart-art-fg">
+          <div class="cart-title-block">
+            <h3>${t.name}</h3>
+            <div class="cart-genre">${t.genre}</div>
+          </div>
+          <span class="cart-pill">${t.collection}</span>
+        </div>
+      </div>
+      <div class="cart-body">
+        <div class="cart-meta">
+          <span class="meta-chip">⏱ ${t.bpm} BPM</span>
+          <span class="meta-chip">🎹 ${t.scale}</span>
+        </div>
+        <p class="cart-desc">${t.desc}</p>
+        <div class="cart-engines">${enginesHtml}${gensHtml}</div>
+      </div>
+      <div class="cart-actions">
+        <button type="button" class="btn-play">${active ? "■ Stop" : "▶ Play Live"}</button>
+        <a class="btn-sm" href="../sim/?tune=${encodeURIComponent(t.id)}" title="Open in Tessella Studio to edit & record stems">🎛 Remix</a>
+        <a class="btn-sm" href="../sim/demos/${encodeURIComponent(t.file)}" download="${t.file}" title="Download .tsp tune cart">⬇ .tsp</a>
+        <button type="button" class="btn-sm btn-share" title="Copy direct Studio link">🔗</button>
+      </div>
+    `;
+
+    if (!t.banner) drawProceduralMosaic(card.querySelector("canvas"), t.id, t.accent || "#00f0ff");
+    card.querySelector(".btn-play").addEventListener("click", () => playCatalogTune(t));
+    card.querySelector(".btn-share").addEventListener("click", async () => {
+      const shareUrl = new URL(`../sim/?tune=${encodeURIComponent(t.id)}`, window.location.href).href;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast(`Copied share link for ${t.name}!`);
+      } catch {
+        showToast(shareUrl);
+      }
+    });
+
+    cartGrid.appendChild(card);
+  }
+}
+
+// Share links (../sim/share.js): a catalog tune as ?tune=<id>, any other song whole in the link (#song=...)
+const dockShareBtn = document.getElementById("dock-share-btn");
+dockShareBtn.addEventListener("click", async () => {
+  if (!currentTune) return;
+  const link = currentTune.id
+    ? new URL(`?tune=${encodeURIComponent(currentTune.id)}`, STUDIO_URL).href
+    : await songLink(currentBytes, STUDIO_URL);
+  try { await navigator.clipboard.writeText(link); showToast(`🔗 Share link copied: ${currentTune.name}`); }
+  catch { prompt("Copy this share link:", link); }
+});
+function sharedMeta(bytes) {
+  return { id: null, name: tspName(bytes) || "SHARED SONG", genre: "Shared song", scale: "Opened from a share link", accent: "#00f0ff" };
+}
+document.getElementById("open-link-btn").addEventListener("click", async () => {
+  const text = prompt("Paste a Tessella share link:");
+  if (!text) return;
+  const enc = songParam(text);
+  if (!enc) {
+    const id = /[?&]tune=([\w-]+)/.exec(text)?.[1];
+    const tune = id && tunes.find((t) => t.id === id);
+    if (tune) return playCatalogTune(tune);
+    return showToast("That is not a Tessella share link");
+  }
+  try { const bytes = await decodeSong(enc); await playTuneBytes(sharedMeta(bytes), bytes); }
+  catch (err) { showToast(`Could not open the link: ${err.message}`); }
+});
+// opened with #song=...: ready in the dock; the browser wants a click before any sound, so ▶ plays it
+(async () => {
+  const enc = songParam(location.hash);
+  if (!enc) return;
+  try {
+    const bytes = await decodeSong(enc);
+    pendingShared = { meta: sharedMeta(bytes), bytes };
+    dockTitle.textContent = pendingShared.meta.name;
+    dockSub.textContent = "Shared song · press ▶ to play it live";
+    dockPlayBtn.disabled = false;
+  } catch (err) { showToast(`This share link is damaged: ${err.message}`); }
+})();
+
+// Local .tsp upload & drag-and-drop
+const uploadBtn = document.getElementById("upload-cart-btn");
+const uploadInput = document.getElementById("upload-cart-input");
+const dropZone = document.getElementById("drop-zone");
+
+async function handleLocalTsp(file) {
+  if (!file) return;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const cleanName = file.name.replace(/\.tsp$/i, "").toUpperCase();
+  await playTuneBytes({
+    id: null,
+    name: cleanName,
+    genre: "Local .tsp Tune Cart",
+    scale: `${(bytes.length / 1024).toFixed(1)} KB`,
+    accent: "#ffd020",
+  }, bytes);
+}
+
+uploadBtn.addEventListener("click", () => uploadInput.click());
+uploadInput.addEventListener("change", () => {
+  handleLocalTsp(uploadInput.files[0]);
+  uploadInput.value = "";
+});
+
+for (const ev of ["dragenter", "dragover"]) {
+  document.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+}
+for (const ev of ["dragleave", "drop"]) {
+  document.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove("dragover"); });
+}
+document.addEventListener("drop", (e) => {
+  const f = e.dataTransfer?.files?.[0];
+  if (f && f.name.toLowerCase().endsWith(".tsp")) handleLocalTsp(f);
+});
+
+document.querySelectorAll("#filter-tabs button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#filter-tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+    activeFilter = btn.dataset.filter;
+    renderGrid();
+  });
+});
+searchInput.addEventListener("input", renderGrid);
+
+// Boot catalog
+fetch("tunes.json")
+  .then((r) => r.json())
+  .then((data) => {
+    tunes = data.tunes || [];
+    renderGrid();
+  })
+  .catch((err) => {
+    countLabel.textContent = "Failed to load tunes.json";
+    showToast(`Catalog error: ${err.message}`);
+  });
+</script>
+</body>
+</html>

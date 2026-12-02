@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessella · The generative studio in your browser.</title>
+<meta name="description" content="Tessella: The generative studio in your browser. An interactive 4-track generative virtual synthesizer and sound design lab running in WebAssembly and Web Audio.">
+<style>
+:root {
+  --bg: #09090b; --fg: #00f0ff; --accent: #ffd020; --dim: #8e8e9a;
+  --card: #131317; --border: #262630;
+}
+body {
+  margin: 0; background: var(--bg); color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, ui-monospace, monospace;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 28px 20px; box-sizing: border-box;
+}
+.hub-container {
+  max-width: 880px; width: 100%; text-align: center;
+}
+.brand-header {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 24px;
+}
+.brand-logo-wrap {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px; margin-bottom: 14px; border-radius: 12px;
+  background: #121216; border: 1px solid #282834;
+  box-shadow: 0 0 24px rgba(255, 208, 32, 0.2);
+}
+.brand-logo-wrap svg {
+  width: 52px; height: 52px; display: block;
+}
+.badge {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+  background: var(--fg); color: #000; padding: 4px 10px; border-radius: 4px;
+  text-transform: uppercase; margin-bottom: 12px;
+}
+h1 {
+  font-size: 42px; margin: 0 0 8px; letter-spacing: 0.06em; font-weight: 800;
+}
+h1 span { color: var(--fg); }
+.tagline-banner {
+  font-size: 19px; font-weight: 600; color: #ffd020; letter-spacing: 0.04em;
+  margin: 0 0 10px; text-shadow: 0 0 12px rgba(255, 208, 32, 0.35);
+}
+p.etymology {
+  color: #c084fc; font-size: 13px; font-style: italic; margin: 0 0 12px;
+}
+p.subtitle {
+  color: var(--dim); font-size: 15px; line-height: 1.55; margin: 0 0 36px; max-width: 640px; margin-inline: auto;
+}
+.cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px; text-align: left;
+}
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 26px; text-decoration: none; color: inherit; transition: all 0.2s ease;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.card:hover {
+  transform: translateY(-4px); border-color: var(--fg);
+  box-shadow: 0 14px 36px rgba(0, 240, 255, 0.16);
+}
+.card-icon { font-size: 38px; margin-bottom: 14px; }
+.card h2 { margin: 0 0 10px; font-size: 21px; font-weight: 700; color: #fff; }
+.card p { margin: 0 0 20px; font-size: 13px; line-height: 1.55; color: #a4a4b4; }
+.card-btn {
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--fg); display: inline-flex; align-items: center; gap: 6px;
+}
+.features-grid {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px;
+  margin-top: 40px; padding: 16px; background: #101014; border: 1px solid #202028; border-radius: 8px;
+}
+.feature-item { font-size: 12px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
+.feature-item b { color: #fff; }
+footer { margin-top: 40px; font-size: 12px; color: #555; }
+</style>
+</head>
+<body>
+<div class="hub-container">
+  <div class="brand-header">
+    <div class="brand-logo-wrap" title="Tessella T-Shape Mosaic Wave Logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="56" height="56">
+        <defs>
+          <linearGradient id="hub-t1-cross" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00f0ff" /><stop offset="35%" stop-color="#ffd020" /><stop offset="70%" stop-color="#ffb700" /><stop offset="100%" stop-color="#ff6600" /></linearGradient>
+          <linearGradient id="hub-t1-stem" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffd020" /><stop offset="40%" stop-color="#00f0ff" /><stop offset="100%" stop-color="#005588" /></linearGradient>
+          <filter id="hub-t1-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="glow" /><feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        </defs>
+        <rect width="128" height="128" rx="28" fill="#09090e" stroke="#252536" stroke-width="2" />
+        <path d="M 20 40 Q 64 20, 108 40" fill="none" stroke="#ffd020" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="2 3" />
+        <rect x="18" y="32" width="16" height="16" rx="3.5" transform="rotate(45 26 40)" fill="#00f0ff" fill-opacity="0.35" stroke="#00f0ff" stroke-width="1.2" />
+        <rect x="36" y="27" width="19" height="19" rx="4" transform="rotate(45 45.5 36.5)" fill="#00f0ff" fill-opacity="0.75" stroke="#00f0ff" stroke-width="1.4" />
+        <rect x="73" y="27" width="19" height="19" rx="4" transform="rotate(45 82.5 36.5)" fill="#ffb700" fill-opacity="0.8" stroke="#ffb700" stroke-width="1.4" />
+        <rect x="94" y="32" width="16" height="16" rx="3.5" transform="rotate(45 102 40)" fill="#ff8800" fill-opacity="0.4" stroke="#ff8800" stroke-width="1.2" />
+        <rect x="54" y="52" width="20" height="20" rx="4" transform="rotate(45 64 62)" fill="url(#hub-t1-stem)" fill-opacity="0.85" stroke="#ffd020" stroke-width="1.4" />
+        <rect x="55" y="72" width="18" height="18" rx="3.5" transform="rotate(45 64 81)" fill="#00f0ff" fill-opacity="0.65" stroke="#00f0ff" stroke-width="1.3" />
+        <rect x="56" y="90" width="16" height="16" rx="3" transform="rotate(45 64 98)" fill="#0077b6" fill-opacity="0.45" stroke="#00f0ff" stroke-width="1.1" />
+        <rect x="52" y="22" width="24" height="24" rx="5" transform="rotate(45 64 34)" fill="url(#hub-t1-cross)" filter="url(#hub-t1-glow)" stroke="#ffffff" stroke-width="1.8" />
+        <circle cx="64" cy="34" r="2.2" fill="#ffffff" />
+      </svg>
+    </div>
+    <span class="badge">PURE WEB VIRTUAL INSTRUMENT</span>
+    <h1>TESSELLA <span>STUDIO</span></h1>
+    <div class="tagline-banner">&ldquo;The generative studio in your browser.&rdquo;</div>
+    <p class="etymology">/ tɛˈsɛlə / · from Latin <i>tessella</i>: an individual mosaic tile interlocking into living geometric harmony</p>
+    <p class="subtitle">A self-contained 4-track generative virtual synthesizer and sound design lab running natively in your browser via WebAssembly &amp; AudioWorklet. No hardware required.</p>
+  </div>
+  
+  <div class="cards">
+    <a href="sim/" class="card">
+      <div>
+        <div class="card-icon">🎛️</div>
+        <h2>Tessella Virtual Synthesizer</h2>
+        <p>Complete virtual instrument with 14 designer shells, 7 OLED phosphor colorways, real-time dual oscilloscope &amp; spectrum FFT, Stereo WAV &amp; 4-Track Stems (ZIP) export, bidirectional Web MIDI / MPC clock sync, and 13 generative presets.</p>
+      </div>
+      <span class="card-btn">Launch Virtual Synthesizer &rarr;</span>
+    </a>
+    
+    <a href="showcase/" class="card">
+      <div>
+        <div class="card-icon">🎵</div>
+        <h2>Live Tune Cart Showcase</h2>
+        <p>Browse, audition live in WebAssembly with an oscilloscope deck, download 24 KB <b>.tsp</b> tune carts, drag-and-drop your own creations, or click <b>Remix</b> to open any tune in Studio.</p>
+      </div>
+      <span class="card-btn">Open Tune Showcase &rarr;</span>
+    </a>
+
+    <a href="editor/" class="card">
+      <div>
+        <div class="card-icon">⚡</div>
+        <h2>Sound Editor &amp; Preset Librarian</h2>
+        <p>In-depth sound design workstation: patch editor, multi-track step sequencer &amp; arpeggiator programmer, DX7 / FM6 SysEx importer, and project librarian.</p>
+      </div>
+      <span class="card-btn">Launch Sound Editor &rarr;</span>
+    </a>
+    
+    <a href="sim/#tutorial-drawer" class="card">
+      <div>
+        <div class="card-icon">🎓</div>
+        <h2>Beginner's Guide &amp; Lessons</h2>
+        <p>Interactive 5-minute quickstart, panel anatomy breakdown, guide to all 6 generative engines, scales &amp; harmony, keyboard cheatsheet, and 3 hands-on sound recipes.</p>
+      </div>
+      <span class="card-btn">Open Beginner Guide &rarr;</span>
+    </a>
+
+    <a href="manual/" class="card">
+      <div>
+        <div class="card-icon">📖</div>
+        <h2>User &amp; Technical Manual</h2>
+        <p>Complete beginner-to-pro handbook: all 5 sound engines, 13 generators, Akai MPC &amp; Web MIDI integration workflows, Q-Link CC maps, and WASM DSP reference.</p>
+      </div>
+      <span class="card-btn">Read Full Manual &rarr;</span>
+    </a>
+  </div>
+
+  <div class="features-grid">
+    <span class="feature-item">🎓 <b>Interactive Lessons</b></span>
+    <span class="feature-item">🎚️ <b>4 Generative Tracks</b></span>
+    <span class="feature-item">📊 <b>Oscilloscope &amp; Spectrum FFT</b></span>
+    <span class="feature-item">📼 <b>WAV &amp; 4-Track Stems (ZIP)</b></span>
+    <span class="feature-item">🎹 <b>Bidirectional MIDI &amp; MPC Sync</b></span>
+    <span class="feature-item">⚡ <b>Zero Hardware Needed</b></span>
+  </div>
+
+  <footer>
+    Tessella Studio · WebAssembly DSP · High-Precision AudioWorklet · Web Audio<br>
+    Built on Tessera, Melodee and Felucca (GPL-3.0) · <a href="https://github.com/stephenwil/tessella-showcase/tree/main/source" target="_blank" rel="noopener">Source code (GPL-3.0)</a>
+  </footer>
+</div>
+</body>
+</html>

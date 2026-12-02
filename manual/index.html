@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessella Studio · User &amp; Technical Manual</title>
+<style>
+:root {
+  --bg: #09090b; --surface: #121217; --surface-2: #181820; --border: #262632;
+  --fg: #00f0ff; --accent: #ffd020; --text: #e6e6ee; --muted: #9a9aac;
+  --code-bg: #0f0f15;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  line-height: 1.65; font-size: 15px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 22px; background: rgba(9, 9, 11, 0.92); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-brand {
+  display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; letter-spacing: 0.05em;
+}
+.topbar-brand span { color: var(--fg); }
+.topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); text-decoration: none; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--fg); color: var(--fg); }
+.btn-primary { background: var(--fg); color: #000; border-color: var(--fg); }
+.btn-primary:hover { background: #4df6ff; color: #000; }
+
+.layout {
+  display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 32px;
+  max-width: 1280px; margin: 0 auto; padding: 28px 22px 80px;
+}
+.sidebar {
+  position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 92px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+.sidebar h4 {
+  margin: 0 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent);
+}
+.toc { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 3px 0; }
+.toc a {
+  display: block; padding: 4px 8px; border-radius: 5px; text-decoration: none;
+  color: var(--muted); font-size: 12.5px; line-height: 1.35;
+}
+.toc a:hover { color: #fff; background: var(--surface-2); }
+.toc a.toc-h1 { color: var(--accent); font-weight: 700; margin-top: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.toc a.toc-h2 { padding-left: 12px; }
+.toc a.toc-h3 { padding-left: 22px; font-size: 12px; }
+
+main.doc {
+  min-width: 0; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 34px 40px;
+}
+.doc h1 {
+  font-size: 28px; margin: 38px 0 14px; padding-bottom: 10px;
+  border-bottom: 2px solid var(--border); color: #fff; letter-spacing: 0.02em;
+}
+.doc h1:first-child { margin-top: 0; font-size: 32px; border-bottom-color: var(--fg); }
+.doc h2 {
+  font-size: 21px; margin: 32px 0 12px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--border); color: var(--fg);
+}
+.doc h3 { font-size: 16.5px; margin: 22px 0 8px; color: var(--accent); }
+.doc h4 { font-size: 14.5px; margin: 18px 0 6px; color: #fff; }
+.doc p { margin: 0 0 14px; }
+.doc a { color: var(--fg); text-decoration: none; border-bottom: 1px dotted rgba(0,240,255,0.45); }
+.doc a:hover { border-bottom-style: solid; }
+.doc ul, .doc ol { margin: 0 0 16px; padding-left: 22px; }
+.doc li { margin: 5px 0; }
+.doc blockquote {
+  margin: 16px 0; padding: 12px 16px; background: rgba(255, 208, 32, 0.07);
+  border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; color: #f2ecd4;
+}
+.doc blockquote p:last-child { margin-bottom: 0; }
+.doc hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
+.doc code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em; background: var(--code-bg); border: 1px solid #242433;
+  color: #8be9fd; padding: 1px 5px; border-radius: 4px;
+}
+.doc pre {
+  background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; overflow-x: auto; margin: 14px 0 18px; line-height: 1.45;
+}
+.doc pre code { background: none; border: 0; padding: 0; color: #d8f8ff; font-size: 12.5px; }
+.table-wrap { overflow-x: auto; margin: 14px 0 20px; border: 1px solid var(--border); border-radius: 8px; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.doc th, .doc td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.doc th { background: var(--surface-2); color: var(--accent); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.doc tr:last-child td { border-bottom: 0; }
+.doc tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+.doc strong { color: #fff; }
+
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; padding: 16px 12px 60px; }
+  .sidebar { position: static; max-height: 280px; }
+  main.doc { padding: 22px 18px; }
+}
+@media print {
+  body { background: #fff; color: #111; }
+  .topbar, .sidebar { display: none; }
+  .layout { display: block; padding: 0; }
+  main.doc { border: 0; background: #fff; padding: 0; }
+  .doc h1, .doc h2, .doc h3, .doc strong { color: #000; }
+  .doc code, .doc pre { background: #f4f4f6; color: #111; border-color: #ddd; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="topbar-brand" href="../">TESSELLA <span>MANUAL</span></a>
+  <div class="topbar-actions">
+    <a class="btn" href="../">&larr; Studio Hub</a>
+    <a class="btn btn-primary" href="../sim/">Launch Synthesizer</a>
+    <a class="btn" href="../editor/">Sound Editor</a>
+    <a class="btn" href="../TESSELLA_MANUAL.md" download>Download .md</a>
+    <button class="btn" type="button" onclick="window.print()">Print / PDF</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Manual Contents</h4>
+    <ul class="toc" id="toc"><li>Loading…</li></ul>
+  </aside>
+  <main class="doc" id="doc">
+    <p>Loading Tessella Studio User &amp; Technical Manual…</p>
+  </main>
+</div>
+
+<script>
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function slugify(s) {
+  return s.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
+}
+function inlineMd(s) {
+  const codeSpans = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => {
+    codeSpans.push(`<code>${esc(c)}</code>`);
+    return `\u0000CODE${codeSpans.length - 1}\u0000`;
+  });
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+    const safeHref = href.startsWith("#") ? href : href;
+    return `<a href="${safeHref}">${label}</a>`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeSpans[+i]);
+  return s;
+}
+
+function renderMarkdown(md) {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const out = [];
+  const headings = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // Fenced code block
+    if (/^```/.test(line)) {
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i])) {
+        buf.push(lines[i]);
+        i++;
+      }
+      i++;
+      out.push(`<pre><code>${esc(buf.join("\n"))}</code></pre>`);
+      continue;
+    }
+
+    // Blank line
+    if (!line.trim()) { i++; continue; }
+
+    // Horizontal rule
+    if (/^---+$/.test(line.trim())) {
+      out.push("<hr>");
+      i++;
+      continue;
+    }
+
+    // Headings
+    const hm = line.match(/^(#{1,4})\s+(.*)$/);
+    if (hm) {
+      const level = hm[1].length;
+      const rawText = hm[2].trim();
+      const id = slugify(rawText);
+      const htmlText = inlineMd(rawText);
+      out.push(`<h${level} id="${id}">${htmlText}</h${level}>`);
+      if (level <= 2) headings.push({ level, id, text: rawText.replace(/`([^`]+)`/g, "$1") });
+      i++;
+      continue;
+    }
+
+    // Blockquote
+    if (/^>\s?/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) {
+        buf.push(lines[i].replace(/^>\s?/, ""));
+        i++;
+      }
+      out.push(`<blockquote><p>${buf.map(inlineMd).join("<br>")}</p></blockquote>`);
+      continue;
+    }
+
+    // Table
+    if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+      const parseRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      const headers = parseRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
+        rows.push(parseRow(lines[i]));
+        i++;
+      }
+      out.push(
+        `<div class="table-wrap"><table><thead><tr>${headers.map((h) => `<th>${inlineMd(h)}</th>`).join("")}</tr></thead><tbody>` +
+        rows.map((r) => `<tr>${r.map((c) => `<td>${inlineMd(c)}</td>`).join("")}</tr>`).join("") +
+        `</tbody></table></div>`
+      );
+      continue;
+    }
+
+    // Unordered list
+    if (/^\s*[-*]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+        items.push(`<li>${inlineMd(lines[i].replace(/^\s*[-*]\s+/, ""))}</li>`);
+        i++;
+      }
+      out.push(`<ul>${items.join("")}</ul>`);
+      continue;
+    }
+
+    // Ordered list
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(`<li>${inlineMd(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
+        i++;
+      }
+      out.push(`<ol>${items.join("")}</ol>`);
+      continue;
+    }
+
+    // Paragraph
+    const p = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^(#{1,4}\s|```|>|---+$|\s*[-*]\s+|\s*\d+\.\s+)/.test(lines[i])
+    ) {
+      p.push(lines[i]);
+      i++;
+    }
+    out.push(`<p>${inlineMd(p.join(" "))}</p>`);
+  }
+
+  return { html: out.join("\n"), headings };
+}
+
+fetch("../TESSELLA_MANUAL.md")
+  .then((r) => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.text();
+  })
+  .then((md) => {
+    const { html, headings } = renderMarkdown(md);
+    document.getElementById("doc").innerHTML = html;
+    const toc = document.getElementById("toc");
+    toc.innerHTML = headings
+      .filter((h) => h.text !== "Table of Contents" && !h.text.startsWith("Tessella Studio —"))
+      .map((h) => `<li><a class="toc-h${h.level}" href="#${h.id}">${esc(h.text)}</a></li>`)
+      .join("");
+  })
+  .catch((err) => {
+    document.getElementById("doc").innerHTML = `<p>Could not load manual: ${esc(String(err))}</p>`;
+  });
+</script>
+</body>
+</html>
