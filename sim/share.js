@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Stephen Wilson (Tessella)
 // Tessella share links: a whole song (one TSP1 record, as a .tsp file holds it) carried in the URL itself, so a link
 // plays the song with no server and no upload. The record is deflated (CompressionStream "deflate-raw") and written
 // base64url after "#song=": ~24 KB becomes ~1.4 KB of link. The fragment never reaches a server, so no length limit

@@ -19,11 +19,15 @@ uploaded. Anyone who opens it hears your song and can change it.
 
 ## Source and licences
 
-The sound engine (`sim/melodee.wasm`) and these pages are free software under the **GNU General Public License,
-version 3 only** (`LICENSE`). The engine is a modified version of [Tessera](https://github.com/Rastapopolix/tessera)
-(Theo Dainis), [Melodee](https://github.com/keremimo/melodee) (Kerem Kilic, Ellic Studio) and
-[Felucca](https://github.com/hugelton/Felucca) (Leo Kuroshita, Hügelton Instruments). Its complete source is in
-[`source/`](source/): rebuild it byte for byte from that zip alone (`source/README.md` says how). The pages are their
-own source. Bundled fonts and ports keep their own licences (listed in the zip's `LICENSING.md`).
-
-The tunes (`sim/demos/*.tsp`) and their covers are © their authors.
+- **The sound engine** (`sim/melodee.wasm`) and **the Studio and Sound Editor pages** are free software under the
+  **GNU General Public License, version 3 only** (`LICENSE`). The engine is a modified version of
+  [Tessera](https://github.com/Rastapopolix/tessera) (Theo Dainis), [Melodee](https://github.com/keremimo/melodee)
+  (Kerem Kilic, Ellic Studio) and [Felucca](https://github.com/hugelton/Felucca) (Leo Kuroshita, Hügelton
+  Instruments). Its complete source is in [`source/`](source/): rebuild it byte for byte from that zip alone
+  (`source/README.md` says how). The pages are their own source. Bundled fonts and ports keep their own licences
+  (listed in the zip's `LICENSING.md`).
+- **Tessella's own work** here is **MIT** (`LICENSE-MIT.txt`, Copyright (c) 2026 Stephen Wilson): the Showcase page,
+  share links (`sim/share.js`), the original tunes IRON COMET, SOFT LANTERN and AFTERGLOW SIGNAL, and every tune's
+  cover and banner (`showcase/thumbs/`).
+- **The eight classic tunes** (Still Tide, Koto Garden, Low Harbour, Slow Light, Cedar Rain, Undertow, Paper Kites,
+  Ember Field) come with Tessera, under its licence (GPL-3.0-only).

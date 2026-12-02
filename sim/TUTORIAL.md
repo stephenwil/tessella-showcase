@@ -8,7 +8,7 @@ Tessella is inspired by the art of mosaics: instead of manually playing every no
 
 ## 🌟 The 5-Minute Quickstart (First Sound in 10 Seconds)
 
-1. Open **[Tessella Virtual Synthesizer](http://localhost:8088/sim/)** in your browser.
+1. Open the **Tessella Virtual Synthesizer** (the Studio, `/sim/`) in your browser: Chrome, Edge or Firefox.
 2. Click the big **SWITCH ON** button in the center of the virtual screen. *(Browsers require a user click before starting audio).*
 3. Scroll down to the **Preset & Demo Library** and click **▶ Audition** on **STILL TIDE** or **KOTO GARDEN**.
 4. Look up at the **Visualizer**: you will see the waveforms oscillating in real-time alongside stereo VU meters.
