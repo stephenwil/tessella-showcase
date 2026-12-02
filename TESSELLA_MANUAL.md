@@ -129,6 +129,10 @@ Every one of Tessella's 4 tracks can run any of **five built-in synthesis engine
 
 > **Beginner Tip on Brightness (`CUTOFF`):** On `ORACLE` and `TRIO`, turning brightness moves a classic analogue filter. On `FM6`, it controls the modulator operators' level (`MLVL`) so the tone shifts from mellow sine to glassy shimmer. If you want a resonant DJ-style low-pass sweep on *any* track (including `FM6` or `DRUM`), add the **`FILTER`** insert effect on the **`FX`** page!
 
+![Tessella's 5 Sound Engines — signal flow, presets, voice budget and engine contract](manual/sound_engines_infographic.png)
+
+> **Interactive Infographic:** [Open the Sound Engines Infographic](manual/sound_engines_infographic.html) full-size for crisp SVG diagrams, voice-budget tooltips and light/dark themes.
+
 ---
 
 ## 5. The 13 Generative Engines (What Writes the Notes)
