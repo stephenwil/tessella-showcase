@@ -125,7 +125,14 @@ a:hover { text-decoration: underline; }
   border-bottom: 1px solid var(--border); overflow: hidden;
   display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
 }
-.cart-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.48; }
+.cart-art canvas, .cart-art img.cart-banner { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.62; }
+.cart-art canvas { opacity: 0.48; }
+.cart-empty {
+  grid-column: 1 / -1; text-align: center; padding: 36px 20px;
+  border: 1px dashed #334155; border-radius: 12px; background: rgba(17, 19, 26, 0.7);
+  color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.cart-empty p { margin: 0; font-size: 13px; max-width: 480px; line-height: 1.55; }
 .cart-art-fg { position: relative; z-index: 2; width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .cart-art-fg .cart-title-block { flex: 1; min-width: 0; }
 .cart-title-block h3 { margin: 0 0 4px; font-family: var(--mono); font-size: 17px; color: #fff; letter-spacing: 0.05em; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
@@ -255,6 +262,7 @@ a:hover { text-decoration: underline; }
     <div class="hero-actions">
       <button type="button" id="upload-cart-btn" class="nav-btn primary">📂 Play Local .tsp Cart</button>
       <button type="button" id="open-link-btn" class="nav-btn">🔗 Open a Share Link</button>
+      <a id="submit-tune-btn" class="nav-btn" href="https://github.com/stephenwil/tessella-showcase/issues/new?template=submit-tune.yml" target="_blank" rel="noopener" title="Submit your Tessella tune under CC BY 4.0">➕ Submit a Tune</a>
       <input type="file" id="upload-cart-input" accept=".tsp" hidden>
     </div>
   </section>
@@ -268,17 +276,18 @@ a:hover { text-decoration: underline; }
     <div class="filter-tabs" id="filter-tabs">
       <button type="button" class="filter-btn active" data-filter="all">All Carts</button>
       <button type="button" class="filter-btn" data-filter="custom">⭐ Custom Studio</button>
+      <button type="button" class="filter-btn" data-filter="community">🌍 Community</button>
       <button type="button" class="filter-btn" data-filter="classic">Classic Demos</button>
     </div>
     <div class="search-wrap">
-      <input type="search" id="search-input" class="search-input" placeholder="Search genre, engine, tag (e.g. koto, 909, dub)…" aria-label="Search tune carts">
+      <input type="search" id="search-input" class="search-input" placeholder="Search genre, engine, author, tag (e.g. koto, 909, dub)…" aria-label="Search tune carts">
     </div>
   </div>
 
   <section class="grid" id="cart-grid" aria-live="polite"></section>
 </main>
 
-<footer class="site-foot">Tessella Studio · built on Tessera, Melodee and Felucca (GPL-3.0) · <a href="https://github.com/stephenwil/tessella-showcase/tree/main/source" target="_blank" rel="noopener">Source code (GPL-3.0)</a>
+<footer class="site-foot">Tessella Studio · built on Tessera, Melodee and Felucca (GPL-3.0) · Community tunes licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://github.com/stephenwil/tessella-showcase/issues/new?template=submit-tune.yml" target="_blank" rel="noopener">Submit a tune</a> · <a href="https://github.com/stephenwil/tessella-showcase/tree/main/source" target="_blank" rel="noopener">Source code (GPL-3.0)</a>
 </footer>
 
 <div class="player-dock" id="player-dock">
@@ -510,56 +519,86 @@ function drawScopeLoop() {
   scopeCtx.stroke();
 }
 
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
 function renderGrid() {
   const q = (searchInput.value || "").trim().toLowerCase();
   const list = tunes.filter((t) => {
-    if (activeFilter === "custom" && !t.isCustom) return false;
+    const isComm = String(t.collection || "").toLowerCase() === "community";
+    if (activeFilter === "custom" && (!t.isCustom || isComm)) return false;
+    if (activeFilter === "community" && !isComm) return false;
     if (activeFilter === "classic" && t.isCustom) return false;
     if (!q) return true;
-    const hay = [t.name, t.genre, t.scale, t.desc, ...(t.engines || []), ...(t.generators || []), ...(t.tags || [])].join(" ").toLowerCase();
+    const hay = [t.name, t.author, t.genre, t.scale, t.desc, t.collection, ...(t.engines || []), ...(t.generators || []), ...(t.tags || [])].join(" ").toLowerCase();
     return hay.includes(q);
   });
 
   countLabel.textContent = `${list.length} of ${tunes.length} tune carts`;
   cartGrid.innerHTML = "";
 
+  if (list.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "cart-empty";
+    empty.innerHTML = activeFilter === "community" && !q
+      ? `<p>No community tune carts are published yet — be the first! Compose a song in Tessella Studio, copy its <b>🔗 Share link</b>, and submit it under <b>CC BY 4.0</b>.</p>
+         <a class="nav-btn primary" href="https://github.com/stephenwil/tessella-showcase/issues/new?template=submit-tune.yml" target="_blank" rel="noopener">➕ Submit a Community Tune</a>`
+      : `<p>No tune carts match your current filter.</p>`;
+    cartGrid.appendChild(empty);
+    return;
+  }
+
   for (const t of list) {
     const active = isPlaying && currentTune && currentTune.id === t.id;
     const card = document.createElement("article");
     card.className = `cart-card${active ? " playing" : ""}`;
-    card.style.setProperty("--card-accent", t.accent || "#00f0ff");
+    card.style.setProperty("--card-accent", /^#[0-9a-fA-F]{3,8}$/.test(t.accent || "") ? t.accent : "#00f0ff");
 
-    const enginesHtml = (t.engines || []).map((e) => `<span class="eng-tag">${e}</span>`).join("");
-    const gensHtml = (t.generators || []).map((g) => `<span class="gen-tag">${g}</span>`).join("");
+    const enginesHtml = (t.engines || []).map((e) => `<span class="eng-tag">${esc(e)}</span>`).join("");
+    const gensHtml = (t.generators || []).map((g) => `<span class="gen-tag">${esc(g)}</span>`).join("");
+    const authorHtml = t.author ? `<span class="meta-chip">👤 ${esc(t.author)}</span>` : "";
+    const licenceHtml = t.licence ? `<span class="meta-chip">⚖ ${esc(t.licence)}</span>` : "";
+    const bannerSafe = t.banner && /^thumbs\/[A-Za-z0-9._-]+\.svg$/.test(t.banner) ? t.banner : "";
 
     card.innerHTML = `
       <div class="cart-art">
-        <canvas width="360" height="112"></canvas>
+        ${bannerSafe ? `<img class="cart-banner" src="${esc(bannerSafe)}" alt="" loading="lazy">` : ""}
+        <canvas width="360" height="112"${bannerSafe ? " hidden" : ""}></canvas>
         <div class="cart-art-fg">
           <div class="cart-title-block">
-            <h3>${t.name}</h3>
-            <div class="cart-genre">${t.genre}</div>
+            <h3>${esc(t.name)}</h3>
+            <div class="cart-genre">${esc(t.genre)}</div>
           </div>
-          <span class="cart-pill">${t.collection}</span>
+          <span class="cart-pill">${esc(t.collection)}</span>
         </div>
       </div>
       <div class="cart-body">
         <div class="cart-meta">
-          <span class="meta-chip">⏱ ${t.bpm} BPM</span>
-          <span class="meta-chip">🎹 ${t.scale}</span>
+          <span class="meta-chip">⏱ ${esc(t.bpm)} BPM</span>
+          <span class="meta-chip">🎹 ${esc(t.scale)}</span>
+          ${authorHtml}${licenceHtml}
         </div>
-        <p class="cart-desc">${t.desc}</p>
+        <p class="cart-desc">${esc(t.desc)}</p>
         <div class="cart-engines">${enginesHtml}${gensHtml}</div>
       </div>
       <div class="cart-actions">
         <button type="button" class="btn-play">${active ? "■ Stop" : "▶ Play Live"}</button>
         <a class="btn-sm" href="../sim/?tune=${encodeURIComponent(t.id)}" title="Open in Tessella Studio to edit & record stems">🎛 Remix</a>
-        <a class="btn-sm" href="../sim/demos/${encodeURIComponent(t.file)}" download="${t.file}" title="Download .tsp tune cart">⬇ .tsp</a>
+        <a class="btn-sm" href="../sim/demos/${encodeURIComponent(t.file)}" download="${esc(t.file)}" title="Download .tsp tune cart">⬇ .tsp</a>
         <button type="button" class="btn-sm btn-share" title="Copy direct Studio link">🔗</button>
       </div>
     `;
 
-    drawProceduralMosaic(card.querySelector("canvas"), t.id, t.accent || "#00f0ff");
+    const cv = card.querySelector("canvas");
+    const img = card.querySelector("img.cart-banner");
+    if (img) {
+      img.addEventListener("error", () => {
+        img.remove();
+        cv.hidden = false;
+        drawProceduralMosaic(cv, t.id, t.accent || "#00f0ff");
+      });
+    } else {
+      drawProceduralMosaic(cv, t.id, t.accent || "#00f0ff");
+    }
     card.querySelector(".btn-play").addEventListener("click", () => playCatalogTune(t));
     card.querySelector(".btn-share").addEventListener("click", async () => {
       const shareUrl = new URL(`../sim/?tune=${encodeURIComponent(t.id)}`, window.location.href).href;

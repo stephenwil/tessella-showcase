@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Open Tessella Studio
+    url: https://stephenwil.github.io/tessella-showcase/sim/
+    about: Compose, tweak, and copy a #song=... Share link in your browser.
+  - name: Browse Tessella Showcase
+    url: https://stephenwil.github.io/tessella-showcase/showcase/
+    about: Listen to curated and community generative tune carts live in WebAssembly.

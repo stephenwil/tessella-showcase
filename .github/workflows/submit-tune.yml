@@ -1,0 +1,111 @@
+name: Community Tune Submission
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: tune-submission-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-pr:
+    if: contains(github.event.issue.labels.*.name, 'tune-submission') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate tune, render cover & banner, and update catalog
+        id: validate
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set +e
+          node .github/scripts/submit_tune.mjs \
+            --showcase-dir . \
+            --summary-out /tmp/pr_summary.md \
+            --meta-out /tmp/tune_meta.json \
+            --error-out /tmp/tune_error.md
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "valid=true" >> "$GITHUB_OUTPUT"
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("/tmp/tune_meta.json", "utf8"));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, [
+              `id=${m.id}`,
+              `name=${m.name}`,
+              `branch=${m.branch}`,
+              `tsp=${m.files.tsp}`,
+              `cover=${m.files.cover}`,
+              `banner=${m.files.banner}`,
+              `tunes_json=${m.files.tunes_json}`,
+            ].join("\n") + "\n");
+          '
+
+      - name: Comment validation feedback on issue
+        if: steps.validate.outputs.valid != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ -f /tmp/tune_error.md ]; then
+            gh issue comment "$ISSUE_NUMBER" --body-file /tmp/tune_error.md
+          else
+            gh issue comment "$ISSUE_NUMBER" --body "Tune submission failed validation unexpectedly. Please check the workflow log."
+          fi
+
+      - name: Push branch and open pull request
+        if: steps.validate.outputs.valid == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          TUNE_ID: ${{ steps.validate.outputs.id }}
+          TUNE_NAME: ${{ steps.validate.outputs.name }}
+          TUNE_BRANCH: ${{ steps.validate.outputs.branch }}
+          TUNE_TSP: ${{ steps.validate.outputs.tsp }}
+          TUNE_COVER: ${{ steps.validate.outputs.cover }}
+          TUNE_BANNER: ${{ steps.validate.outputs.banner }}
+          TUNE_CATALOG: ${{ steps.validate.outputs.tunes_json }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$TUNE_BRANCH"
+          git add "$TUNE_TSP" "$TUNE_COVER" "$TUNE_BANNER" "$TUNE_CATALOG"
+          git commit -m "Add community tune: ${TUNE_NAME} (#${ISSUE_NUMBER})"
+          git push --force origin "$TUNE_BRANCH"
+
+          EXISTING_PR=$(gh pr list --head "$TUNE_BRANCH" --state open --json url --jq '.[0].url // ""')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "Add community tune: ${TUNE_NAME}" --body-file /tmp/pr_summary.md
+            PR_URL="$EXISTING_PR"
+          else
+            PR_URL=$(gh pr create \
+              --base main \
+              --head "$TUNE_BRANCH" \
+              --title "Add community tune: ${TUNE_NAME}" \
+              --body-file /tmp/pr_summary.md)
+          fi
+
+          gh issue comment "$ISSUE_NUMBER" --body "✅ **Validated on \`melodee.wasm\`!** Cover & banner SVGs were generated from your music and a pull request is ready for review: ${PR_URL}"

@@ -1,0 +1,82 @@
+name: Submit a Community Tune
+description: Share a Tessella song (.tsp) to be featured in the Tessella Showcase
+title: "[Tune] "
+labels: ["tune-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a tune you made in **[Tessella Studio](https://stephenwil.github.io/tessella-showcase/sim/)**!
+        Paste your **🔗 Share link** below — our GitHub Action will automatically validate the `.tsp` on `melodee.wasm`, verify the audio, generate your deterministic cover & banner SVGs from the music, and open a pull request for review.
+
+  - type: input
+    id: tune_title
+    attributes:
+      label: Tune title
+      description: Short title shown on the Showcase card (2-36 characters).
+      placeholder: "e.g. Night Ferry"
+    validations:
+      required: true
+
+  - type: input
+    id: author
+    attributes:
+      label: Author / Handle
+      description: Your name or GitHub handle (defaults to your GitHub username if left blank).
+      placeholder: "e.g. @yourhandle or Jane Doe"
+    validations:
+      required: false
+
+  - type: textarea
+    id: share_link
+    attributes:
+      label: Share link
+      description: Click **🔗 Share link** in Tessella Studio and paste the full `#song=...` URL here.
+      placeholder: "https://stephenwil.github.io/tessella-showcase/sim/#song=..."
+    validations:
+      required: true
+
+  - type: input
+    id: genre
+    attributes:
+      label: Genre
+      description: Short genre or mood label for the Showcase card.
+      placeholder: "e.g. Ambient Dub, FM Synthwave, Generative Chiptune"
+    validations:
+      required: true
+
+  - type: textarea
+    id: desc
+    attributes:
+      label: Description
+      description: 1-2 sentences describing the vibe, patch choices, or generative idea.
+      placeholder: "Warm FM6 electric piano drifting over a Euclid 808 pulse and slow Markov chimes."
+    validations:
+      required: false
+
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Comma-separated search keywords (up to 8).
+      placeholder: "ambient, fm6, euclidean, chill"
+    validations:
+      required: false
+
+  - type: input
+    id: knobs
+    attributes:
+      label: Performance / Knob tip
+      description: Optional tip for listeners remixing your tune live with K1-K4.
+      placeholder: "Try turning K1 on Track 2 to open the filter sweep."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence (CC BY 4.0)
+      description: Community tunes in the Tessella Showcase are published under the [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) licence so anyone can listen, download, and remix them with attribution.
+      options:
+        - label: I created this tune (or have permission to submit it) and agree to publish it under CC BY 4.0.
+          required: true
