@@ -13,7 +13,7 @@
   - [1. Welcome to Tessella (Plain-English Basics)](#1-welcome-to-tessella-plain-english-basics)
   - [2. 5-Minute Quickstart](#2-5-minute-quickstart)
   - [3. Anatomy of the Virtual Panel & Keyboard Shortcuts](#3-anatomy-of-the-virtual-panel--keyboard-shortcuts)
-  - [4. The 5 Sound Engines (What Makes the Sound)](#4-the-5-sound-engines-what-makes-the-sound)
+  - [4. The 6 Sound Engines (What Makes the Sound)](#4-the-6-sound-engines-what-makes-the-sound)
   - [5. The 13 Generative Engines (What Writes the Notes)](#5-the-13-generative-engines-what-writes-the-notes)
   - [6. Scales, Evolution, Sound Shaping & Live Mixing](#6-scales-evolution-sound-shaping--live-mixing)
   - [7. Studio Tools: Visualizer, WAV Recorder, Presets & Sound Editor](#7-studio-tools-visualizer-wav-recorder-presets--sound-editor)
@@ -115,21 +115,22 @@ You can play Tessella right from your computer keyboard without touching the mou
 
 ---
 
-## 4. The 5 Sound Engines (What Makes the Sound)
+## 4. The 6 Sound Engines (What Makes the Sound)
 
-Every one of Tessella's 4 tracks can run any of **five built-in synthesis engines**. Browse sounds with the **`PRESETS`** knob or edit them deeply with **`EDIT`**.
+Every one of Tessella's 4 tracks can run any of **six built-in synthesis engines**. Browse sounds with the **`PRESETS`** knob or edit them deeply with **`EDIT`**.
 
 | Engine | Best For | Plain-English Description |
 |---|---|---|
 | **`FM6`** | Bells, electric pianos, glassy keys, synthwave leads, metallic bass | A classic 6-operator FM synthesizer (inspired by the Yamaha DX7) with 32 algorithms, MODERN / MARK I / OPL modes, and full DX7 `.syx` patch compatibility. |
 | **`ORACLE`** | Warm pads, lush strings, brass, punchy analogue bass, sync leads | A classic polyphonic analogue-style synth with two oscillators (A & B), noise, a resonant 4-pole low-pass filter, and **POLY MOD** cross-modulation. |
+| **`VA`** | Supersaw leads, acid & sub basses, brass, plucks, sync sweeps, FM/ring bells, warm pads | Subtractive virtual analog synth (inspired by the Synth1 / Nord Lead / fm1-sy1 lineage) with 2 oscillators + `-1 oct` sub, FM / Ring Mod / Hard Sync, 12 & 24 dB LP / BP / HP filters, 3 envelopes, 2 LFOs, and 16 factory presets. |
 | **`TRIO`** | Thick basses, simple leads, fifth drones, chiptune-style stacks | Three-oscillator synth with selectable waveforms, musical interval offsets (`INT2`, `INT3`), and rich detuning. |
 | **`PHYS`** | Plucks, marimbas, bells, bowed pads, resonant drums, koto | Physical modeling synthesis simulating real vibrating objects: **MODAL** (bars/bells), **STRNG** (plucked/bowed strings), **MEMB** (drum heads), and **SYMP** (sympathetic strings). |
 | **`DRUM`** | Punchy electronic beats & percussion | Synthesized **808** and **909** drum kits with 8 dedicated lanes: Kick (`BD`), Snare (`SD`), Clap (`CP`), Closed Hat (`CH`), Open Hat (`OH`), Toms (`TM`), Rimshot (`RS`), and Cowbell (`CB`). |
 
-> **Beginner Tip on Brightness (`CUTOFF`):** On `ORACLE` and `TRIO`, turning brightness moves a classic analogue filter. On `FM6`, it controls the modulator operators' level (`MLVL`) so the tone shifts from mellow sine to glassy shimmer. If you want a resonant DJ-style low-pass sweep on *any* track (including `FM6` or `DRUM`), add the **`FILTER`** insert effect on the **`FX`** page!
+> **Beginner Tip on Brightness (`CUTOFF`):** On `ORACLE`, `VA`, and `TRIO`, turning brightness moves a classic analogue filter. On `FM6`, it controls the modulator operators' level (`MLVL`) so the tone shifts from mellow sine to glassy shimmer. If you want a resonant DJ-style low-pass sweep on *any* track (including `FM6` or `DRUM`), add the **`FILTER`** insert effect on the **`FX`** page!
 
-![Tessella's 5 Sound Engines — signal flow, presets, voice budget and engine contract](manual/sound_engines_infographic.png)
+![Tessella's Sound Engines — signal flow, presets, voice budget and engine contract](manual/sound_engines_infographic.png)
 
 > **Interactive Infographic:** [Open the Sound Engines Infographic](manual/sound_engines_infographic.html) full-size for crisp SVG diagrams, voice-budget tooltips and light/dark themes.
 
@@ -229,9 +230,17 @@ Located below the synthesizer faceplate:
     - `04_T4_<ENGINE>.wav` — Isolated Track 4 stem
 - Zero compression, zero sample drift, and natively compatible with Akai MPC samplers and all DAWs.
 
-### Designer Shells & OLED Optics
+### Designer Shells & Display Styles (OLED / LED / LCD)
 - **14 Designer Shells**: Switch the entire studio aesthetic (color palettes and faceplate styles) using the **Shell** swatches below the panel.
 - **7 OLED Phosphor Tints**: **`Amber 590nm`**, **`Matrix Green`**, **`Ice Cyan`**, **`Pure White`**, **`Neon Pink`**, **`Shell Match`**, and **`Classic RGB`**, plus toggles for **Phosphor Glow** and **CRT Scanlines** (saved automatically in your browser).
+- **3 Hardware Display Styles**: **`Red LED`** (crimson LED segment matrix), **`Green LED`** (emerald LED dot matrix), and **`Green LCD`** (classic inverted dark-olive ink on backlit yellow-green hardware LCD).
+
+### Track Pairing (`DOUBLE` / `SPLIT`)
+- Located directly below the Display bar (`T1+T2` and `T3+T4`) and also inside the panel's **`GLO → PERF`** sheet (`PAIR 1-2` = `0x2A9`, `PAIR 3-4` = `0x2AA`):
+  - **`OFF`**: All 4 tracks play independently (default; existing songs behave identically).
+  - **`DOUBLE`**: Notes played on Track 1 (by its generator, sequencer, keys, or MIDI) automatically mirror onto Track 2 as well (and Track 3 onto Track 4) — ideal for huge dual-timbre layers such as an **`FM6`** bell stacked with a **`VA`** supersaw pad.
+  - **`SPLIT L/R`**: Layers the pair just like `DOUBLE`, and additionally hard-pans Track 1 / Track 3 full Left (`-64`) and Track 2 / Track 4 full Right (`+64`) for wide stereo separation or dual-mono external processing.
+- Pairing states are saved cleanly inside `.tsp` project files and `#song=` share links.
 
 ### Preset & Demo Library (11 Pieces)
 Scroll to **`Presets & Demos (11)`** to load into Slots A–D or audition in 1 click:
@@ -459,8 +468,9 @@ Tessella compiles the core C multi-engine synthesizer DSP engine (stored in `fir
                                 │ C ABI / WASM Linear Memory
 ┌───────────────────────────────▼─────────────────────────────────────────┐
 │ WebAssembly DSP Core  (web/sim/sim.c + firmware/src/*.c)                │
-│  • 4 Tracks × 5 Engines (FM6, ORACLE, TRIO, PHYS, DRUM)                 │
+│  • 4 Tracks × 6 Engines (FM6, ORACLE, VA, TRIO, PHYS, DRUM)             │
 │  • 13 Generative Engines + STEP/ARP + EVOLVE + FORM/CHAIN               │
+│  • DOUBLE / SPLIT Track Pairing (T1+T2, T3+T4)                          │
 │  • Per-track Insert FX + 3 Global Send FX + Master Bus                  │
 │  • MIDI Control Engine (midi_control.c, midi_cc.c, midi_learn.c)        │
 └─────────────────────────────────────────────────────────────────────────┘

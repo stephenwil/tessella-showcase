@@ -189,6 +189,18 @@ footer small { font-size: 11px; opacity: .8; }
 .screen-overlay.scanlines {
   background: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 2px);
 }
+.screen-overlay.led-matrix {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.34) 0px, rgba(0,0,0,0.34) 1px, transparent 1px, transparent 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.24) 0px, rgba(0,0,0,0.24) 1px, transparent 1px, transparent 3px);
+  box-shadow: inset 0 0 14px rgba(0,0,0,0.88);
+}
+.screen-overlay.lcd-matrix {
+  background:
+    repeating-linear-gradient(0deg, rgba(28,52,14,0.10) 0px, rgba(28,52,14,0.10) 1px, transparent 1px, transparent 2px),
+    repeating-linear-gradient(90deg, rgba(28,52,14,0.08) 0px, rgba(28,52,14,0.08) 1px, transparent 1px, transparent 2px);
+  box-shadow: inset 0 0 18px rgba(18,38,10,0.45), inset 0 1px 0 rgba(215,245,140,0.28);
+}
 .screen-overlay.glass {
   background-image: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 40%, rgba(255,255,255,0.02) 100%);
 }
@@ -203,6 +215,7 @@ footer small { font-size: 11px; opacity: .8; }
   background: #121215; border: 1px solid #28282e; border-radius: 6px;
 }
 .oled-bar .bar-label { font: 700 11px var(--pixel); color: var(--dim); letter-spacing: 0.05em; }
+.oled-sep { width: 1px; height: 18px; background: #30303a; margin: 0 2px; }
 .pill-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .oled-btn {
   font: 600 11px var(--pixel); padding: 4px 9px; background: #1c1c22; color: #aaa;
@@ -210,9 +223,30 @@ footer small { font-size: 11px; opacity: .8; }
 }
 .oled-btn:hover { color: #fff; border-color: #666; }
 .oled-btn.active { background: var(--fg); color: #000; border-color: var(--fg); font-weight: 700; }
+.oled-btn[data-tint="red-led"].active { background: #ff281c; border-color: #ff281c; color: #fff; }
+.oled-btn[data-tint="green-led"].active { background: #18e858; border-color: #18e858; color: #000; }
+.oled-btn[data-tint="green-lcd"].active { background: #92c444; border-color: #92c444; color: #12240e; }
 .fx-group { display: flex; gap: 12px; align-items: center; font: 12px var(--pixel); color: var(--dim); }
 .toggle-label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 .toggle-label input { cursor: pointer; accent-color: var(--fg); }
+
+/* Track Pairing Bar (DOUBLE / SPLIT) */
+.pair-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 10px 18px; margin: 6px 0 6px; padding: 8px 14px;
+  background: #121215; border: 1px solid #28282e; border-radius: 6px;
+}
+.pair-bar .bar-label { font: 700 11px var(--pixel); color: var(--dim); letter-spacing: 0.05em; }
+.pair-cluster { display: inline-flex; align-items: center; gap: 6px; }
+.pair-tag { font: 700 11px var(--pixel); color: #ccc; letter-spacing: 0.04em; }
+.pair-pills { display: inline-flex; gap: 3px; }
+.pair-btn {
+  font: 600 11px var(--pixel); padding: 3px 8px; background: #1c1c22; color: #999;
+  border: 1px solid #333; border-radius: 3px; cursor: pointer; transition: all .15s;
+}
+.pair-btn:hover:not(:disabled) { color: #fff; border-color: #666; }
+.pair-btn.active { background: var(--fg); color: #000; border-color: var(--fg); font-weight: 700; }
+.pair-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Studio Toolbar & Record to WAV */
 .studio-toolbar {
@@ -912,7 +946,7 @@ footer small { font-size: 11px; opacity: .8; }
 <div class="shells" id="shells" role="group" aria-label="Tessella shell"><span data-t="shellL">Shell</span></div>
 
 <div class="oled-bar" id="oled-bar" role="group" aria-label="OLED Screen Styling">
-  <span class="bar-label">OLED COLOR</span>
+  <span class="bar-label">DISPLAY</span>
   <div class="pill-group" id="oled-tint-pills">
     <button type="button" class="oled-btn active" data-tint="amber">Amber 590nm</button>
     <button type="button" class="oled-btn" data-tint="matrix">Matrix Green</button>
@@ -921,10 +955,34 @@ footer small { font-size: 11px; opacity: .8; }
     <button type="button" class="oled-btn" data-tint="magenta">Neon Pink</button>
     <button type="button" class="oled-btn" data-tint="shell">Shell Match</button>
     <button type="button" class="oled-btn" data-tint="rgb565">Classic RGB</button>
+    <span class="oled-sep" aria-hidden="true"></span>
+    <button type="button" class="oled-btn" data-tint="red-led" title="Classic crimson red LED segment matrix">Red LED</button>
+    <button type="button" class="oled-btn" data-tint="green-led" title="Vintage emerald green LED dot matrix">Green LED</button>
+    <button type="button" class="oled-btn" data-tint="green-lcd" title="Classic dark-ink green-backlit hardware LCD">Green LCD</button>
   </div>
   <div class="fx-group">
     <label class="toggle-label"><input type="checkbox" id="oled-glow-toggle" checked> <span>Glow</span></label>
     <label class="toggle-label"><input type="checkbox" id="oled-grid-toggle" checked> <span>Scanlines</span></label>
+  </div>
+</div>
+
+<div class="pair-bar" id="pair-bar" role="group" aria-label="Track Pairing (DOUBLE / SPLIT)">
+  <span class="bar-label">TRACK PAIRING</span>
+  <div class="pair-cluster" data-pair="0">
+    <span class="pair-tag">T1+T2</span>
+    <div class="pair-pills">
+      <button type="button" class="pair-btn active" data-pair="0" data-mode="0" title="Independent tracks" disabled>OFF</button>
+      <button type="button" class="pair-btn" data-pair="0" data-mode="1" title="Track 1 notes play both Track 1 &amp; Track 2 layered" disabled>DOUBLE</button>
+      <button type="button" class="pair-btn" data-pair="0" data-mode="2" title="Layer Track 1 &amp; Track 2 and hard-pan T1 Left / T2 Right" disabled>SPLIT L/R</button>
+    </div>
+  </div>
+  <div class="pair-cluster" data-pair="1">
+    <span class="pair-tag">T3+T4</span>
+    <div class="pair-pills">
+      <button type="button" class="pair-btn active" data-pair="1" data-mode="0" title="Independent tracks" disabled>OFF</button>
+      <button type="button" class="pair-btn" data-pair="1" data-mode="1" title="Track 3 notes play both Track 3 &amp; Track 4 layered" disabled>DOUBLE</button>
+      <button type="button" class="pair-btn" data-pair="1" data-mode="2" title="Layer Track 3 &amp; Track 4 and hard-pan T3 Left / T4 Right" disabled>SPLIT L/R</button>
+    </div>
   </div>
 </div>
 
@@ -2074,6 +2132,7 @@ addEventListener("blur", () => {
 // ------------------------------------------------------------------ screen and lights
 const ctx = document.getElementById("screen").getContext("2d");
 const img = ctx.createImageData(240, 240);
+let lastFb = null;
 let oledTheme = "amber", oledGlow = true, oledScanlines = true;
 try {
   oledTheme = localStorage.getItem("tessera-oled-theme") || "amber";
@@ -2087,6 +2146,9 @@ function getOledRGB() {
   if (oledTheme === "cyan") return [0.1, 0.88, 1.0];
   if (oledTheme === "white") return [0.95, 0.95, 0.95];
   if (oledTheme === "magenta") return [1.0, 0.2, 0.8];
+  if (oledTheme === "red-led") return [1.0, 0.14, 0.08];
+  if (oledTheme === "green-led") return [0.10, 1.0, 0.34];
+  if (oledTheme === "green-lcd") return [0.58, 0.78, 0.28];
   if (oledTheme === "shell") {
     const hex = getComputedStyle(document.documentElement).getPropertyValue("--fg").trim() || "#ffd020";
     if (hex.startsWith("#") && hex.length === 7) {
@@ -2101,17 +2163,68 @@ function getOledRGB() {
 
 function updateOledStyles() {
   const ov = document.getElementById("screen-overlay");
+  const isLed = oledTheme === "red-led" || oledTheme === "green-led";
+  const isLcd = oledTheme === "green-lcd";
   if (ov) {
-    ov.classList.toggle("scanlines", oledScanlines);
+    ov.classList.toggle("scanlines", oledScanlines && !isLed && !isLcd);
+    ov.classList.toggle("led-matrix", isLed);
+    ov.classList.toggle("lcd-matrix", isLcd);
   }
   const tint = getOledRGB();
   const hex = tint ? `rgb(${Math.round(tint[0]*255)}, ${Math.round(tint[1]*255)}, ${Math.round(tint[2]*255)})` : "var(--fg)";
+  const soft = tint
+    ? `rgba(${Math.round(tint[0]*255)}, ${Math.round(tint[1]*255)}, ${Math.round(tint[2]*255)}, ${isLcd ? 0.24 : isLed ? 0.45 : 0.35})`
+    : "rgba(255,208,32,0.35)";
   document.documentElement.style.setProperty("--oled-glow", hex);
+  document.documentElement.style.setProperty("--oled-glow-soft", soft);
   canvas.classList.toggle("oled-glow-active", oledGlow);
+  if (lastFb) drawScreen(lastFb);
 }
 
 function drawScreen(fb) {
+  lastFb = fb;
   const d = img.data;
+  if (oledTheme === "red-led" || oledTheme === "green-led") {
+    const isRed = oledTheme === "red-led";
+    const bgR = isRed ? 16 : 2, bgG = isRed ? 2 : 16, bgB = isRed ? 2 : 6;
+    for (let i = 0; i < 240 * 240; i++) {
+      const v = fb[i], p = ((v >> 8) | (v << 8)) & 0xFFFF;
+      const r = ((p >> 11) & 31) * 255 / 31;
+      const g = ((p >> 5) & 63) * 255 / 63;
+      const b = (p & 31) * 255 / 31;
+      const t = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+      const hot = t > 0.65 ? (t - 0.65) * 1.4 : 0;
+      if (isRed) {
+        d[i * 4] = Math.min(255, bgR + t * 239);
+        d[i * 4 + 1] = Math.min(255, bgG + t * 26 + hot * 90);
+        d[i * 4 + 2] = Math.min(255, bgB + t * 14 + hot * 32);
+      } else {
+        d[i * 4] = Math.min(255, bgR + t * 24 + hot * 72);
+        d[i * 4 + 1] = Math.min(255, bgG + t * 239);
+        d[i * 4 + 2] = Math.min(255, bgB + t * 76 + hot * 48);
+      }
+      d[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return;
+  }
+  if (oledTheme === "green-lcd") {
+    // Classic reflective/backlit yellow-green LCD: warm illuminated background, crisp dark olive ink
+    for (let i = 0; i < 240 * 240; i++) {
+      const v = fb[i], p = ((v >> 8) | (v << 8)) & 0xFFFF;
+      const r = ((p >> 11) & 31) * 255 / 31;
+      const g = ((p >> 5) & 63) * 255 / 63;
+      const b = (p & 31) * 255 / 31;
+      const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+      const ink = lum > 0.02 ? Math.pow(lum, 0.82) : 0;
+      d[i * 4] = Math.round(146 - ink * 128);
+      d[i * 4 + 1] = Math.round(192 - ink * 156);
+      d[i * 4 + 2] = Math.round(70 - ink * 56);
+      d[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return;
+  }
   const tint = getOledRGB();
   if (!tint) {
     for (let i = 0; i < 240 * 240; i++) {
@@ -2592,6 +2705,7 @@ async function switchOn() {
           if (m.fb) drawScreen(m.fb);
           if (m.leds) drawLights(lastLeds = m.leds, m.anim);
           if (m.midiState !== undefined) updateMidiSyncBadge(m.midiState);
+          if (m.pairState !== undefined) updatePairUI(m.pairState);
           if (m.sectors && !saveFlash(m.sectors) && !warned) {
             warned = true;
             console.warn("melodee-tess: this browser does not keep the saves; they last until the page closes.");
@@ -2612,6 +2726,7 @@ async function switchOn() {
     fm1On();
     document.getElementById("demo").disabled = false;
     for (const id of ["fslot", "fsave", "fload", "fshare", "lib-save-btn"]) document.getElementById(id).disabled = false;
+    document.querySelectorAll("#pair-bar .pair-btn").forEach((b) => { b.disabled = false; });
     await loadDeepLinkedTune();
     onSynthOnlineForLibrary();
     bridgeAnnounce();
@@ -2786,6 +2901,30 @@ function setupAudioNodes(ac, srcNode) {
     });
   }
   updateOledStyles();
+}
+
+// ------------------------------------------------------------------ Track Pairing Controls (DOUBLE / SPLIT)
+function updatePairUI(ps) {
+  const m0 = ps & 3, m1 = (ps >> 2) & 3;
+  document.querySelectorAll("#pair-bar .pair-btn").forEach((btn) => {
+    const p = Number(btn.dataset.pair);
+    const m = Number(btn.dataset.mode);
+    btn.classList.toggle("active", (p === 0 ? m0 : m1) === m);
+  });
+}
+{
+  const pairBtns = document.querySelectorAll("#pair-bar .pair-btn");
+  pairBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!node || btn.disabled) return;
+      const pair = Number(btn.dataset.pair) | 0;
+      const mode = Number(btn.dataset.mode) | 0;
+      send({ type: "pairSet", pair, mode });
+      document.querySelectorAll(`#pair-bar .pair-btn[data-pair="${pair}"]`).forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+    });
+  });
 }
 
 // ------------------------------------------------------------------ 1-Click Record to WAV & 4-Track Stems ZIP

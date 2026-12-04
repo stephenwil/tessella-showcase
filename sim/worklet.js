@@ -71,6 +71,7 @@ if (typeof registerProcessor === "function") {
       this.stemPos = 0;
       this.midiOutOn = false;
       this.sentMidiState = -1;
+      this.sentPairState = -1;
       this.port.onmessage = (e) => this.onMessage(e.data);
     }
 
@@ -191,6 +192,8 @@ if (typeof registerProcessor === "function") {
         const name = String(m.name).slice(0, 15), buf = new Uint8Array(ex.memory.buffer, ex.web_ink_name(), name.length);
         for (let i = 0; i < name.length; i++) buf[i] = name.charCodeAt(i) & 0x7f;           // (ASCII names)
         ex.web_ink(name.length);
+      } else if (m.type === "pairSet" && ex.web_pair_set) {        // tessella: DOUBLE / SPLIT track pairing
+        ex.web_pair_set(m.pair | 0, m.mode | 0);
       }
     }
 
@@ -214,6 +217,13 @@ if (typeof registerProcessor === "function") {
           msg.midiState = ms;
         }
       }
+      if (ex.web_pair_state) {
+        const ps = ex.web_pair_state() >>> 0;
+        if (ps !== this.sentPairState) {
+          this.sentPairState = ps;
+          msg.pairState = ps;
+        }
+      }
       if (this.frames >= 44100) {                     // the share of real time spent running the device
         msg.load = this.busy / (this.frames / 44.1);
         this.busy = this.frames = 0;
@@ -230,7 +240,7 @@ if (typeof registerProcessor === "function") {
         this.sentWrites = writes;
         msg.sectors = storeSectors(new Uint8Array(mem, ex.web_nor(), ex.web_nor_size()));
       }
-      if (msg.leds || msg.fb || msg.sectors || msg.load !== undefined || msg.midiState !== undefined)
+      if (msg.leds || msg.fb || msg.sectors || msg.load !== undefined || msg.midiState !== undefined || msg.pairState !== undefined)
         this.port.postMessage(msg, transfer);
     }
 

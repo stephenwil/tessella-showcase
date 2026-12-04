@@ -5,7 +5,7 @@
 // Never calls skipWaiting() automatically: waits for the user's "Reload to update" click so a live session
 // is never interrupted mid-performance.
 
-const CACHE_VERSION = "tessella-v2";
+const CACHE_VERSION = "tessella-v3";
 
 const APP_SHELL = [
   "./",
