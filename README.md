@@ -35,7 +35,7 @@ in WebAssembly, right in the page.
   (listed in the zip's `LICENSING.md`).
 - **Tessella's own work** here is **MIT** (`LICENSE-MIT.txt`, Copyright (c) 2026 Stephen Wilson): the Showcase page,
   share links (`sim/share.js`), offline library (`sim/library.js`), PWA assets, the original tunes IRON COMET, SOFT
-  LANTERN and AFTERGLOW SIGNAL, the submission automation, and every tune's cover and banner (`showcase/thumbs/`).
+  LANTERN, AFTERGLOW SIGNAL and SCARLET RUN, the submission automation, and every tune's cover and banner (`showcase/thumbs/`).
 - **Community-submitted tunes** (labelled `Community` in `showcase/tunes.json`) are published under the
   **[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)**
   licence by their respective authors. You are free to listen, download, share, and remix them with attribution.
