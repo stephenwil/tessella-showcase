@@ -60,7 +60,7 @@ Here are the **seven core concepts** in plain English:
    - Open <https://stephenwil.github.io/tessella-showcase/> in Chrome, Edge or Firefox.
    - Click **Launch Virtual Synthesizer** (goes to `/sim/`).
 2. **Wake Up Audio & Load a Piece**
-   - Browsers mute audio until you click once. Scroll down to **Presets & Demos (12)** and click **Play** on **`STILL TIDE`** (ambient drone) or **`KOTO GARDEN`** (generative Japanese plucks) — or click the virtual **`PLAY`** button directly on the synthesizer panel.
+   - Browsers mute audio until you click once. Scroll down to **Presets & Demos (13)** and click **Play** on **`STILL TIDE`** (ambient drone) or **`KOTO GARDEN`** (generative Japanese plucks) — or click the virtual **`PLAY`** button directly on the synthesizer panel.
 3. **Explore the 4 Tracks**
    - Turn the **`ALGORITHM`** knob (or press **Left / Right Arrow** keys) to switch between Tracks **T1**, **T2**, **T3**, and **T4**.
    - Drag **`KNOB 1`** through **`KNOB 4`** vertically (up/down) to hear the sound transform live.
@@ -242,9 +242,9 @@ Located below the synthesizer faceplate:
   - **`SPLIT L/R`**: Layers the pair just like `DOUBLE`, and additionally hard-pans Track 1 / Track 3 full Left (`-64`) and Track 2 / Track 4 full Right (`+64`) for wide stereo separation or dual-mono external processing.
 - Pairing states are saved cleanly inside `.tsp` project files and `#song=` share links.
 
-### Preset & Demo Library (12 Pieces)
-Scroll to **`Presets & Demos (12)`** to load into Slots A–D or audition in 1 click:
-- **4 Original Studio Pieces**: `IRON COMET` (arcade shoot-'em-up, FM brass, played as a SONG), `SOFT LANTERN` (lullaby), `SCARLET RUN` (synthwave on the VA engine, its lead split left/right by track pairing), `AFTERGLOW SIGNAL` (cinematic squelch dance).
+### Preset & Demo Library (13 Pieces)
+Scroll to **`Presets & Demos (13)`** to load into Slots A–D or audition in 1 click:
+- **5 Original Studio Pieces**: `IRON COMET` (arcade shoot-'em-up, FM brass, played as a SONG), `SOFT LANTERN` (lullaby), `SCARLET RUN` (synthwave on the VA engine, its lead split left/right by track pairing), `VELVET HOURS` (dark synth-pop: driving bass, string-machine chords, a plucked lead with echo), `AFTERGLOW SIGNAL` (cinematic squelch dance).
 - **8 Classic Demos**: `STILL TIDE`, `KOTO GARDEN`, `LOW HARBOUR`, and more.
 
 ### Sharing Your Songs (Links, Files & the Showcase)

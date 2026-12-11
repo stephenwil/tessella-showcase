@@ -679,7 +679,7 @@ footer small { font-size: 11px; opacity: .8; }
     <a href="#visualizer-section" class="nav-btn">📊 Visualizer</a>
     <a href="#recorder-section" class="nav-btn">📼 Record WAV</a>
     <a href="#library-section" class="nav-btn">💾 My Songs</a>
-    <a href="#presets-section" class="nav-btn">📁 Presets &amp; Demos (12)</a>
+    <a href="#presets-section" class="nav-btn">📁 Presets &amp; Demos (13)</a>
     <a href="../showcase/" class="nav-btn">🎵 Showcase</a>
     <a href="../editor/" class="nav-btn editor-link" target="_blank" rel="noopener">⚡ Web Editor ↗</a>
     <button type="button" class="nav-btn pwa-nav-install" data-pwa-install hidden>⬇ Install App</button>
@@ -1135,8 +1135,8 @@ footer small { font-size: 11px; opacity: .8; }
     </div>
   </div>
   <div class="preset-filter-tabs" id="preset-filters">
-    <button type="button" class="pfilter-btn active" data-filter="all">All Presets (12)</button>
-    <button type="button" class="pfilter-btn" data-filter="custom">⭐ Custom Studio (4)</button>
+    <button type="button" class="pfilter-btn active" data-filter="all">All Presets (13)</button>
+    <button type="button" class="pfilter-btn" data-filter="custom">⭐ Custom Studio (5)</button>
     <button type="button" class="pfilter-btn" data-filter="classic">Classic Demos (8)</button>
   </div>
   <div class="preset-cards-grid" id="preset-grid"></div>
@@ -3469,6 +3469,17 @@ const PRESET_LIBRARY = [
     tempo: "104 BPM · Key A Minor",
     desc: "An original night-drive synthwave piece made to show off the VA engine: a singing VA lead doubled by a super-saw, the two split hard left and right by track pairing, over a rolling acid bass and an 808 kit. Played as a SONG.",
     knobs: "T1 and T2 are paired (TRACK PAIRING T1+T2: SPLIT L/R): T2 plays T1's notes. Try DOUBLE to hear them centred, or OFF for the lead alone."
+  },
+  {
+    id: "velvet-hours",
+    name: "VELVET HOURS",
+    file: "velvet-hours.tsp",
+    tag: "Custom Studio",
+    isCustom: true,
+    genre: "Dark Synth-Pop",
+    tempo: "112 BPM · Key G Minor",
+    desc: "An original dark synth-pop piece in the late-80s style: a driving eighth-note bass, four-on-the-floor 909 drums, string-machine chords and a sparse plucked lead with a long echo. Intro, verses, choruses, a quiet break and an ending, played as a SONG.",
+    knobs: "Turn T1's FX SEND 2 (the echo) up for a wider, more haunted lead, or down for a dry pluck. The strings' ENV ATTACK sets how slowly each chord swells in."
   },
   {
     id: "still-tide",
