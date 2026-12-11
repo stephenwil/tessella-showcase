@@ -215,7 +215,7 @@ Tessella Studio wraps the synthesis engine in a dedicated browser workstation:
 ### Real-Time Audio Visualizer
 Located below the synthesizer faceplate:
 - **Modes**: **`Dual Split`** (waveform + frequency bars side-by-side), **`Oscilloscope`** (time-domain waveform), and **`Spectrum FFT`** (real-time harmonic analyzer).
-- **Gain**: `0.5x`, `1.0x`, `2.0x`, or `4.0x` zoom for quiet ambient pads.
+- **Zoom**: `½`, `1`, `2` or `4` makes the drawing taller, handy for quiet ambient pads. It changes the picture only, not the sound or the playback speed. To change the speed, press **`GLO`** on the synth and turn **`SELECT`**.
 - **Freeze**: Pauses the display so you can inspect a waveform or harmonic spectrum.
 - **Stereo Peak Meters**: Left/Right level bars with **`CLIP`** overload indicators.
 

@@ -354,6 +354,7 @@ footer small { font-size: 11px; opacity: .8; }
 .viz-title h3 { margin: 0; font: 700 13px var(--pixel); color: #fff; letter-spacing: 0.08em; }
 .viz-subtitle { font: 400 11px var(--pixel); color: var(--dim); margin-left: 6px; }
 .viz-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.viz-label { font-family: var(--mono, monospace); font-size: 11px; letter-spacing: 0.1em; opacity: 0.7; margin-left: 6px; cursor: help; }   /* names the zoom buttons: they used to read as playback speed */
 .vbtn {
   font: 600 11px var(--pixel); padding: 4px 8px; background: #1c1c24; color: #bbb;
   border: 1px solid #333340; border-radius: 3px; cursor: pointer; transition: all .15s;
@@ -1054,11 +1055,12 @@ footer small { font-size: 11px; opacity: .8; }
         <button type="button" class="vbtn" data-mode="scope">Oscilloscope</button>
         <button type="button" class="vbtn" data-mode="spectrum">Spectrum FFT</button>
       </div>
-      <div class="btn-group" id="viz-gains">
-        <button type="button" class="vbtn" data-gain="0.5">0.5x</button>
-        <button type="button" class="vbtn active" data-gain="1.0">1.0x</button>
-        <button type="button" class="vbtn" data-gain="2.0">2.0x</button>
-        <button type="button" class="vbtn" data-gain="4.0">4.0x</button>
+      <span class="viz-label" id="viz-gains-label" title="Makes the drawing taller or shorter. It changes the picture only, not the sound or the playback speed. To change the speed, press GLO on the synth and turn SELECT.">ZOOM</span>
+      <div class="btn-group" id="viz-gains" role="group" aria-labelledby="viz-gains-label">
+        <button type="button" class="vbtn" data-gain="0.5" title="Display zoom ½ (picture only: the sound and speed stay the same)">½</button>
+        <button type="button" class="vbtn active" data-gain="1.0" title="Display zoom 1 (picture only: the sound and speed stay the same)">1</button>
+        <button type="button" class="vbtn" data-gain="2.0" title="Display zoom 2 (picture only: the sound and speed stay the same)">2</button>
+        <button type="button" class="vbtn" data-gain="4.0" title="Display zoom 4 (picture only: the sound and speed stay the same)">4</button>
       </div>
       <button type="button" id="viz-freeze" class="vbtn">Freeze</button>
     </div>
