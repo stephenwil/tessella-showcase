@@ -125,7 +125,7 @@ a:hover { text-decoration: underline; }
   border-bottom: 1px solid var(--border); overflow: hidden;
   display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
 }
-.cart-art canvas, .cart-art img.cart-banner { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.62; }
+.cart-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.48; }   /* the mosaic: the user's choice over the music banners */
 .cart-art canvas { opacity: 0.48; }
 .cart-empty {
   grid-column: 1 / -1; text-align: center; padding: 36px 20px;
@@ -557,12 +557,10 @@ function renderGrid() {
     const gensHtml = (t.generators || []).map((g) => `<span class="gen-tag">${esc(g)}</span>`).join("");
     const authorHtml = t.author ? `<span class="meta-chip">👤 ${esc(t.author)}</span>` : "";
     const licenceHtml = t.licence ? `<span class="meta-chip">⚖ ${esc(t.licence)}</span>` : "";
-    const bannerSafe = t.banner && /^thumbs\/[A-Za-z0-9._-]+\.svg$/.test(t.banner) ? t.banner : "";
 
     card.innerHTML = `
       <div class="cart-art">
-        ${bannerSafe ? `<img class="cart-banner" src="${esc(bannerSafe)}" alt="" loading="lazy">` : ""}
-        <canvas width="360" height="112"${bannerSafe ? " hidden" : ""}></canvas>
+        <canvas width="360" height="112"></canvas>
         <div class="cart-art-fg">
           <div class="cart-title-block">
             <h3>${esc(t.name)}</h3>
@@ -588,17 +586,7 @@ function renderGrid() {
       </div>
     `;
 
-    const cv = card.querySelector("canvas");
-    const img = card.querySelector("img.cart-banner");
-    if (img) {
-      img.addEventListener("error", () => {
-        img.remove();
-        cv.hidden = false;
-        drawProceduralMosaic(cv, t.id, t.accent || "#00f0ff");
-      });
-    } else {
-      drawProceduralMosaic(cv, t.id, t.accent || "#00f0ff");
-    }
+    drawProceduralMosaic(card.querySelector("canvas"), t.id, t.accent || "#00f0ff");
     card.querySelector(".btn-play").addEventListener("click", () => playCatalogTune(t));
     card.querySelector(".btn-share").addEventListener("click", async () => {
       const shareUrl = new URL(`../sim/?tune=${encodeURIComponent(t.id)}`, window.location.href).href;
