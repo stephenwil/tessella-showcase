@@ -4,8 +4,11 @@
 // and every tune cart in showcase/tunes.json so the whole instrument plays with no connection.
 // Never calls skipWaiting() automatically: waits for the user's "Reload to update" click so a live session
 // is never interrupted mid-performance.
+// Network first: online, every request asks the server (revalidating, so an unchanged file costs a 304) and
+// refreshes the cache; the cache answers only offline. A cache-first worker would serve a returning visitor
+// the old pages and tune list for ever, since the browser looks for a new worker only when sw.js changes.
 
-const CACHE_VERSION = "tessella-v3";
+const CACHE_VERSION = "tessella-v4";
 
 const APP_SHELL = [
   "./",
@@ -111,16 +114,15 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_VERSION);
-      const cached = await cache.match(req, { ignoreSearch: true });
-      if (cached) return cached;
-
       try {
-        const res = await fetch(req);
+        const res = await fetch(req, { cache: "no-cache" });
         if (res && res.ok && res.type === "basic") {
           cache.put(req, res.clone());
         }
         return res;
       } catch (err) {
+        const cached = await cache.match(req, { ignoreSearch: true });
+        if (cached) return cached;
         if (req.mode === "navigate") {
           const fallback =
             (await cache.match(scopeUrl("sim/index.html"))) ||
