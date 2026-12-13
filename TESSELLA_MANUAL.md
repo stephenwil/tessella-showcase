@@ -13,7 +13,7 @@
   - [1. Welcome to Tessella (Plain-English Basics)](#1-welcome-to-tessella-plain-english-basics)
   - [2. 5-Minute Quickstart](#2-5-minute-quickstart)
   - [3. Anatomy of the Virtual Panel & Keyboard Shortcuts](#3-anatomy-of-the-virtual-panel--keyboard-shortcuts)
-  - [4. The 6 Sound Engines (What Makes the Sound)](#4-the-6-sound-engines-what-makes-the-sound)
+  - [4. The 7 Sound Engines (What Makes the Sound)](#4-the-7-sound-engines-what-makes-the-sound)
   - [5. The 13 Generative Engines (What Writes the Notes)](#5-the-13-generative-engines-what-writes-the-notes)
   - [6. Scales, Evolution, Sound Shaping & Live Mixing](#6-scales-evolution-sound-shaping--live-mixing)
   - [7. Studio Tools: Visualizer, WAV Recorder, Presets & Sound Editor](#7-studio-tools-visualizer-wav-recorder-presets--sound-editor)
@@ -115,20 +115,21 @@ You can play Tessella right from your computer keyboard without touching the mou
 
 ---
 
-## 4. The 6 Sound Engines (What Makes the Sound)
+## 4. The 7 Sound Engines (What Makes the Sound)
 
-Every one of Tessella's 4 tracks can run any of **six built-in synthesis engines**. Browse sounds with the **`PRESETS`** knob or edit them deeply with **`EDIT`**.
+Every one of Tessella's 4 tracks can run any of **seven built-in synthesis engines**. Browse sounds with the **`PRESETS`** knob or edit them deeply with **`EDIT`**.
 
 | Engine | Best For | Plain-English Description |
 |---|---|---|
 | **`FM6`** | Bells, electric pianos, glassy keys, synthwave leads, metallic bass | A classic 6-operator FM synthesizer (inspired by the Yamaha DX7) with 32 algorithms, MODERN / MARK I / OPL modes, and full DX7 `.syx` patch compatibility. |
 | **`ORACLE`** | Warm pads, lush strings, brass, punchy analogue bass, sync leads | A classic polyphonic analogue-style synth with two oscillators (A & B), noise, a resonant 4-pole low-pass filter, and **POLY MOD** cross-modulation. |
 | **`VA`** | Supersaw leads, acid & sub basses, brass, plucks, sync sweeps, FM/ring bells, warm pads | Subtractive virtual analog synth (inspired by the Synth1 / Nord Lead / fm1-sy1 lineage) with 2 oscillators + `-1 oct` sub, FM / Ring Mod / Hard Sync, 12 & 24 dB LP / BP / HP filters, 3 envelopes, 2 LFOs, and 16 factory presets. |
+| **`MACRO`** | Morphing pads, wavetables, string ensembles, chords, choir/speech, plucks, bells, 6-op FM, analog drums | 8-voice polyphonic macro oscillator built on Mutable Instruments Plaits (Emilie Gillet, MIT) with **all 24 synthesis models** (Orange, Green & Red banks), LPG / hit gate mode, Aux mix, and 24 Tessella presets. |
 | **`TRIO`** | Thick basses, simple leads, fifth drones, chiptune-style stacks | Three-oscillator synth with selectable waveforms, musical interval offsets (`INT2`, `INT3`), and rich detuning. |
 | **`PHYS`** | Plucks, marimbas, bells, bowed pads, resonant drums, koto | Physical modeling synthesis simulating real vibrating objects: **MODAL** (bars/bells), **STRNG** (plucked/bowed strings), **MEMB** (drum heads), and **SYMP** (sympathetic strings). |
 | **`DRUM`** | Punchy electronic beats & percussion | Synthesized **808** and **909** drum kits with 8 dedicated lanes: Kick (`BD`), Snare (`SD`), Clap (`CP`), Closed Hat (`CH`), Open Hat (`OH`), Toms (`TM`), Rimshot (`RS`), and Cowbell (`CB`). |
 
-> **Beginner Tip on Brightness (`CUTOFF`):** On `ORACLE`, `VA`, and `TRIO`, turning brightness moves a classic analogue filter. On `FM6`, it controls the modulator operators' level (`MLVL`) so the tone shifts from mellow sine to glassy shimmer. If you want a resonant DJ-style low-pass sweep on *any* track (including `FM6` or `DRUM`), add the **`FILTER`** insert effect on the **`FX`** page!
+> **Beginner Tip on Brightness (`CUTOFF`):** On `ORACLE`, `VA`, and `TRIO`, turning brightness moves a classic analogue filter. On `FM6`, it controls the modulator operators' level (`MLVL`); on `MACRO`, it sweeps `TIMBR` (while `SHAPE` sweeps `MORPH`). If you want a resonant DJ-style low-pass sweep on *any* track (including `FM6` or `DRUM`), add the **`FILTER`** insert effect on the **`FX`** page!
 
 ![Tessella's Sound Engines — signal flow, presets, voice budget and engine contract](manual/sound_engines_infographic.png)
 
@@ -468,7 +469,7 @@ Tessella compiles the core C multi-engine synthesizer DSP engine (stored in `fir
                                 │ C ABI / WASM Linear Memory
 ┌───────────────────────────────▼─────────────────────────────────────────┐
 │ WebAssembly DSP Core  (web/sim/sim.c + firmware/src/*.c)                │
-│  • 4 Tracks × 6 Engines (FM6, ORACLE, VA, TRIO, PHYS, DRUM)             │
+│  • 4 Tracks × 7 Engines (FM6, ORACLE, VA, MACRO, TRIO, PHYS, DRUM)      │
 │  • 13 Generative Engines + STEP/ARP + EVOLVE + FORM/CHAIN               │
 │  • DOUBLE / SPLIT Track Pairing (T1+T2, T3+T4)                          │
 │  • Per-track Insert FX + 3 Global Send FX + Master Bus                  │
