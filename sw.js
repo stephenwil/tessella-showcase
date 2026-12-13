@@ -8,7 +8,7 @@
 // refreshes the cache; the cache answers only offline. A cache-first worker would serve a returning visitor
 // the old pages and tune list for ever, since the browser looks for a new worker only when sw.js changes.
 
-const CACHE_VERSION = "tessella-v5";
+const CACHE_VERSION = "tessella-v6";
 
 const APP_SHELL = [
   "./",
